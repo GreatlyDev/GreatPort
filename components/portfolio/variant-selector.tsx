@@ -1,8 +1,9 @@
 "use client"
 
 import { cn } from "@/lib/utils"
-import type { VariantType } from "@/app/page"
 import { Sparkles, Monitor, Hexagon } from "lucide-react"
+
+type VariantType = "galaxy" | "command" | "cyber"
 
 interface VariantSelectorProps {
   activeVariant: VariantType

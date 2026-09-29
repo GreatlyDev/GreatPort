@@ -22,13 +22,16 @@ import {
   GraduationCap,
   Briefcase,
   Users,
+  Pause,
+  Play,
+  Download,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-// Interactive 3D Node Galaxy Canvas
+// Interactive infrastructure node field.
 function GalaxyCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const animationRef = useRef<number>()
+  const animationRef = useRef<number | null>(null)
   const mouseRef = useRef({ x: 0, y: 0 })
 
   useEffect(() => {
@@ -39,14 +42,15 @@ function GalaxyCanvas() {
     if (!ctx) return
 
     const resize = () => {
-      canvas.width = window.innerWidth
-      canvas.height = window.innerHeight
+      canvas.width = canvas.clientWidth
+      canvas.height = canvas.clientHeight
     }
     resize()
     window.addEventListener("resize", resize)
 
     const handleMouseMove = (e: MouseEvent) => {
-      mouseRef.current = { x: e.clientX, y: e.clientY }
+      const bounds = canvas.getBoundingClientRect()
+      mouseRef.current = { x: e.clientX - bounds.left, y: e.clientY - bounds.top }
     }
     window.addEventListener("mousemove", handleMouseMove)
 
@@ -65,14 +69,14 @@ function GalaxyCanvas() {
 
     const categories = [
       { name: "DevOps", color: "rgba(56, 189, 248, 0.8)", skills: ["Docker", "CI/CD", "GitHub Actions", "Linux"] },
-      { name: "Cloud", color: "rgba(168, 85, 247, 0.8)", skills: ["AWS", "GCP", "Vercel"] },
+      { name: "Cloud study", color: "rgba(168, 85, 247, 0.8)", skills: ["AWS study", "Terraform study", "Vertex AI"] },
       { name: "Backend", color: "rgba(34, 197, 94, 0.8)", skills: ["Python", "FastAPI", "PostgreSQL"] },
       { name: "AI", color: "rgba(251, 191, 36, 0.8)", skills: ["Gemini", "OpenAI", "pgvector"] },
     ]
 
     categories.forEach((cat, catIndex) => {
       const angle = (catIndex / categories.length) * Math.PI * 2
-      const radius = 200 + Math.random() * 100
+      const radius = Math.min(200 + Math.random() * 100, canvas.width * 0.35, canvas.height * 0.35)
       
       cat.skills.forEach((skill, skillIndex) => {
         const skillAngle = angle + (skillIndex - cat.skills.length / 2) * 0.3
@@ -147,7 +151,7 @@ function GalaxyCanvas() {
         const dx = node.x - mouseRef.current.x
         const dy = node.y - mouseRef.current.y
         const dist = Math.hypot(dx, dy)
-        if (dist < 150) {
+        if (dist > 0 && dist < 150) {
           node.vx += dx / dist * 0.5
           node.vy += dy / dist * 0.5
         }
@@ -180,21 +184,41 @@ function GalaxyCanvas() {
         ctx.fill()
       })
 
-      animationRef.current = requestAnimationFrame(animate)
     }
 
-    animate()
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let visible = true
+    const frame = () => {
+      if (visible && !document.hidden) animate()
+      if (visible && !document.hidden && !motion.matches) animationRef.current = requestAnimationFrame(frame)
+    }
+    const restart = () => {
+      if (animationRef.current !== null) cancelAnimationFrame(animationRef.current)
+      frame()
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      restart()
+    })
+    observer.observe(canvas)
+    motion.addEventListener("change", restart)
+    document.addEventListener("visibilitychange", restart)
+    frame()
 
     return () => {
       window.removeEventListener("resize", resize)
       window.removeEventListener("mousemove", handleMouseMove)
-      if (animationRef.current) cancelAnimationFrame(animationRef.current)
+      observer.disconnect()
+      motion.removeEventListener("change", restart)
+      document.removeEventListener("visibilitychange", restart)
+      if (animationRef.current !== null) cancelAnimationFrame(animationRef.current)
     }
   }, [])
 
   return (
     <canvas 
       ref={canvasRef} 
+      aria-hidden="true"
       className="absolute inset-0 w-full h-full"
       style={{ background: "linear-gradient(135deg, #0a0a1e 0%, #0f0f2d 50%, #0a0a1e 100%)" }}
     />
@@ -203,18 +227,23 @@ function GalaxyCanvas() {
 
 function ProofDeck() {
   const [activeProof, setActiveProof] = useState(0)
+  const [paused, setPaused] = useState(false)
   const currentProof = portfolioData.heroProof[activeProof]
 
   useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    if (paused) return
     const interval = setInterval(() => {
-      setActiveProof((index) => (index + 1) % portfolioData.heroProof.length)
+      if (!document.hidden && !motion.matches) {
+        setActiveProof((index) => (index + 1) % portfolioData.heroProof.length)
+      }
     }, 4500)
 
     return () => clearInterval(interval)
-  }, [])
+  }, [paused])
 
   return (
-    <aside className="mx-auto w-full max-w-sm">
+    <aside aria-label="Profile and achievements slideshow" className="mx-auto w-full max-w-sm">
       <div className="glass relative overflow-hidden rounded-2xl border border-primary/25 p-3 shadow-2xl shadow-primary/10">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary to-transparent" />
         <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-secondary">
@@ -243,7 +272,7 @@ function ProofDeck() {
           <div className="font-mono text-xs text-muted-foreground">
             PROOF {String(activeProof + 1).padStart(2, "0")} / {String(portfolioData.heroProof.length).padStart(2, "0")}
           </div>
-          <div className="flex gap-2" aria-label="Hero proof deck navigation">
+          <div className="flex items-center" aria-label="Hero proof deck navigation">
             {portfolioData.heroProof.map((proof, index) => (
               <button
                 key={proof.image}
@@ -251,12 +280,14 @@ function ProofDeck() {
                 aria-label={`Show ${proof.title}`}
                 aria-current={index === activeProof}
                 onClick={() => setActiveProof(index)}
-                className={cn(
-                  "h-2 rounded-full transition-all",
-                  index === activeProof ? "w-8 bg-primary" : "w-2 bg-muted-foreground/40 hover:bg-primary/70",
-                )}
-              />
+                className="flex h-10 w-8 items-center justify-center rounded focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <span className={cn("h-2 rounded-full transition-all", index === activeProof ? "w-6 bg-primary" : "w-2 bg-muted-foreground/40 hover:bg-primary/70")} />
+              </button>
             ))}
+            <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? "Play slideshow" : "Pause slideshow"} title={paused ? "Play slideshow" : "Pause slideshow"} className="flex h-10 w-8 items-center justify-center rounded text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
+              {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+            </button>
           </div>
         </div>
       </div>
@@ -270,6 +301,10 @@ function HeroSection() {
   const fullText = "Building intelligent systems that scale."
   
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTypedText(fullText)
+      return
+    }
     let i = 0
     const interval = setInterval(() => {
       if (i <= fullText.length) {
@@ -297,7 +332,7 @@ function HeroSection() {
           <span className="text-sm text-muted-foreground">Available for opportunities</span>
         </div>
         
-        <h1 className="text-5xl md:text-7xl font-bold mb-6 text-balance">
+        <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold mb-6 text-balance">
           <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient">
             {portfolioData.name}
           </span>
@@ -307,9 +342,11 @@ function HeroSection() {
           {portfolioData.title}
         </p>
         
-        <p className="text-lg md:text-xl text-foreground/80 mb-8 font-mono">
+        <p aria-label={fullText} className="min-h-14 text-lg md:text-xl text-foreground/80 mb-8 font-mono">
+          <span aria-hidden="true">
           <span className="text-primary">{">"}</span> {typedText}
           <span className="animate-pulse">▋</span>
+          </span>
         </p>
         
         <div className="flex flex-wrap justify-center gap-4 mb-8 lg:justify-start">
@@ -326,9 +363,20 @@ function HeroSection() {
             </a>
           </Button>
           <Button size="lg" variant="outline" className="border-primary/50 hover:bg-primary/10" asChild>
+            <a href={portfolioData.linkedin} target="_blank" rel="noopener noreferrer">
+              <Linkedin className="w-4 h-4 mr-2" />
+              LinkedIn
+            </a>
+          </Button>
+          <Button size="lg" variant="outline" className="border-primary/50 hover:bg-primary/10" asChild>
             <a href={portfolioData.resume} target="_blank" rel="noopener noreferrer">
               <FileText className="w-4 h-4 mr-2" />
               Resume
+            </a>
+          </Button>
+          <Button size="lg" variant="outline" className="h-11 w-11 p-0 border-primary/50 hover:bg-primary/10" asChild>
+            <a href={portfolioData.resume} download="Great-Anthony_Umukoro_Resume.pdf" aria-label="Download resume PDF" title="Download resume PDF">
+              <Download className="w-4 h-4" />
             </a>
           </Button>
           <Button size="lg" variant="outline" className="border-accent/50 hover:bg-accent/10" asChild>
@@ -378,7 +426,7 @@ function AboutSection() {
             <p className="text-lg text-muted-foreground leading-relaxed mb-6">
               {portfolioData.summary}
             </p>
-            <div className="flex items-center gap-4 text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-4 text-muted-foreground">
               <div className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-primary" />
                 <span>{portfolioData.location}</span>
@@ -411,7 +459,7 @@ function AboutSection() {
                 </div>
                 <div>
                   <h4 className="font-semibold">Cloud & DevOps</h4>
-                  <p className="text-sm text-muted-foreground">Docker, CI/CD, AWS, GCP</p>
+                  <p className="text-sm text-muted-foreground">Docker, Compose, GitHub Actions</p>
                 </div>
               </div>
               
@@ -538,15 +586,15 @@ function ProjectsSection() {
                 project.color === "amber" && "bg-gradient-to-br from-chart-4/10 to-transparent",
               )} />
               
-              <div className="relative p-8 md:p-10">
+              <div className="relative p-6 sm:p-8 md:p-10">
                 <div className="flex flex-col lg:flex-row gap-8">
-                  <div className="flex-1">
-                    <div className="flex items-start justify-between mb-4">
-                      <div>
-                        <div className="flex items-center gap-3 mb-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-4 mb-4">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-3 mb-2">
                           <h4 className="text-2xl font-bold">{project.name}</h4>
                           {project.award && (
-                            <Badge className="bg-chart-4/20 text-chart-4 border-chart-4/30">
+                            <Badge className="max-w-full whitespace-normal bg-chart-4/20 text-chart-4 border-chart-4/30">
                               <Award className="w-3 h-3 mr-1" />
                               {project.award}
                             </Badge>
@@ -554,10 +602,11 @@ function ProjectsSection() {
                         </div>
                         <p className="text-primary font-medium">{project.tagline}</p>
                       </div>
-                      <span className="text-6xl font-bold text-muted/20">
+                      <span aria-hidden="true" className="hidden shrink-0 text-6xl font-bold text-muted/20 sm:block">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                     </div>
+                    <p className="mb-3 text-sm font-mono text-primary/80">{project.role}</p>
                     
                     <p className="text-muted-foreground mb-6 leading-relaxed">
                       {project.description}
@@ -579,6 +628,15 @@ function ProjectsSection() {
                         </Badge>
                       ))}
                     </div>
+                    {project.repo && (
+                      <Button asChild variant="outline" className="mt-6 border-primary/40 hover:bg-primary/10">
+                        <a href={project.repo} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.name} code on GitHub`}>
+                          <Github className="w-4 h-4" />
+                          View Code
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </Button>
+                    )}
                   </div>
                   
                   {/* Visual representation */}
@@ -657,6 +715,8 @@ function ExperienceSection() {
                   <h4 className="font-semibold mb-1">{exp.role}</h4>
                   <p className="text-primary text-sm">{exp.company}</p>
                   <p className="text-muted-foreground text-sm">{exp.location}</p>
+                  <p className="mt-2 text-xs font-mono text-primary/80">{exp.dates}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{exp.description}</p>
                 </div>
               ))}
             </div>
@@ -676,6 +736,8 @@ function ExperienceSection() {
                   <h4 className="font-semibold mb-1">{exp.role}</h4>
                   <p className="text-primary text-sm">{exp.company}</p>
                   <p className="text-muted-foreground text-sm">{exp.location}</p>
+                  <p className="mt-2 text-xs font-mono text-primary/80">{exp.dates}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{exp.description}</p>
                 </div>
               ))}
             </div>
@@ -700,7 +762,7 @@ function EducationSection() {
           <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl" />
           
           <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="flex items-start gap-6">
+            <div className="flex flex-col sm:flex-row items-start gap-6">
               <div className="w-16 h-16 rounded-2xl bg-primary/20 flex items-center justify-center shrink-0">
                 <GraduationCap className="w-8 h-8 text-primary" />
               </div>
@@ -718,6 +780,19 @@ function EducationSection() {
                 </Badge>
               ))}
             </div>
+          </div>
+          <div className="relative mt-8 border-t border-border pt-6">
+            <p className="mb-3 text-sm font-mono text-primary">Relevant coursework</p>
+            <p className="text-sm leading-relaxed text-muted-foreground">{portfolioData.education.coursework.join(" / ")}</p>
+            <h4 className="mt-6 mb-3 text-sm font-mono text-primary">Certifications in progress</h4>
+            <ul className="space-y-3">
+              {portfolioData.certifications.map((certification) => (
+                <li key={certification.name} className="flex flex-wrap items-center gap-2 text-sm">
+                  <span>{certification.name}</span>
+                  <Badge variant="outline" className="text-muted-foreground">{certification.status}</Badge>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
@@ -794,6 +869,7 @@ function Footer() {
         <div className="flex items-center gap-4">
           <a 
             href={portfolioData.github} 
+            aria-label="GitHub profile"
             target="_blank" 
             rel="noopener noreferrer"
             className="text-muted-foreground hover:text-foreground transition-colors"
@@ -802,6 +878,7 @@ function Footer() {
           </a>
           <a 
             href={portfolioData.linkedin} 
+            aria-label="LinkedIn profile"
             target="_blank" 
             rel="noopener noreferrer"
             className="text-muted-foreground hover:text-foreground transition-colors"
@@ -810,6 +887,7 @@ function Footer() {
           </a>
           <a 
             href={`mailto:${portfolioData.email}`}
+            aria-label="Email Great-Anthony"
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
             <Mail className="w-5 h-5" />
