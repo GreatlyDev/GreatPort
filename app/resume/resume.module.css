@@ -1,0 +1,262 @@
+.reader {
+  min-height: 100svh;
+  background: #fff;
+  color: #24313b;
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  letter-spacing: 0;
+}
+
+:global(html):has(.reader),
+:global(body):has(.reader) {
+  background: #fff;
+  color-scheme: light;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid #dce3e7;
+  background: #fff;
+}
+
+.toolbarInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 10px 20px;
+}
+
+.actions,
+.contacts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.backLink,
+.pdfLink,
+.downloadLink,
+.codeLink,
+.contacts a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #087581;
+  text-decoration: none;
+}
+
+.backLink,
+.downloadLink {
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.pdfLink {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+
+.downloadLink {
+  padding: 0 12px;
+  border-radius: 6px;
+  background: #087581;
+  color: #fff;
+}
+
+.backLink:hover,
+.codeLink:hover,
+.contacts a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.pdfLink:hover {
+  background: #edf6f7;
+}
+
+.downloadLink:hover {
+  background: #075c66;
+}
+
+.reader a:focus-visible {
+  outline: 2px solid #087581;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.reader svg {
+  flex-shrink: 0;
+}
+
+.document {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 36px 24px 48px;
+}
+
+.identity {
+  padding-bottom: 24px;
+  border-bottom: 2px solid #087581;
+}
+
+.identity h1 {
+  margin: 0 0 10px;
+  font-size: 28px;
+  font-weight: 750;
+  line-height: 1.2;
+  color: #183d56;
+}
+
+.position {
+  max-width: 650px;
+  color: #087581;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.location,
+.dates {
+  color: #55636e;
+  font-size: 14px;
+}
+
+.location {
+  margin-top: 8px;
+}
+
+.contacts {
+  flex-wrap: wrap;
+  column-gap: 20px;
+  row-gap: 4px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.contacts a {
+  min-height: 44px;
+  justify-content: flex-start;
+}
+
+.section {
+  margin-top: 28px;
+}
+
+.section h2 {
+  margin-bottom: 12px;
+  color: #183d56;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.section h3 {
+  margin-bottom: 4px;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.section p + p {
+  margin-top: 6px;
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.skills {
+  display: grid;
+  gap: 14px;
+}
+
+.skills dt {
+  font-weight: 650;
+}
+
+.skills dd {
+  margin: 2px 0 0;
+}
+
+.entries {
+  display: grid;
+  gap: 24px;
+}
+
+.detail {
+  margin-bottom: 8px;
+  color: #087581;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.entry .dates {
+  margin: 0 0 8px;
+}
+
+.codeLink {
+  min-height: 44px;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 359px) {
+  .toolbarInner {
+    padding-inline: 12px;
+    gap: 8px;
+  }
+}
+
+@media (min-width: 640px) {
+  .document {
+    padding: 44px 32px 56px;
+  }
+
+  .identity h1 {
+    font-size: 36px;
+  }
+}
+
+@media print {
+  .toolbar {
+    display: none;
+  }
+
+  .reader {
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+
+  .document {
+    max-width: none;
+    padding: 0;
+  }
+
+  .identity h1 {
+    font-size: 24pt;
+  }
+
+  .section h2,
+  .section h3 {
+    break-after: avoid;
+  }
+
+  .entry {
+    break-inside: avoid;
+  }
+}

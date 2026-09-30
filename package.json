@@ -11,7 +11,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit --incremental false",
-    "test": "node scripts/verify-resume-download.mjs && node scripts/verify-portfolio-content.mjs && node scripts/verify-hydration-extension-guard.mjs"
+    "test": "node scripts/verify-resume-download.mjs && node scripts/verify-portfolio-content.mjs && node scripts/verify-hydration-extension-guard.mjs",
+    "test:resume-http": "node scripts/verify-resume-http.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

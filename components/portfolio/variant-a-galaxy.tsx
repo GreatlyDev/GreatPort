@@ -369,13 +369,13 @@ function HeroSection() {
             </a>
           </Button>
           <Button size="lg" variant="outline" className="border-primary/50 hover:bg-primary/10" asChild>
-            <a href={portfolioData.resume} target="_blank" rel="noopener noreferrer">
+            <a href={portfolioData.resumeView}>
               <FileText className="w-4 h-4 mr-2" />
               Resume
             </a>
           </Button>
           <Button size="lg" variant="outline" className="h-11 w-11 p-0 border-primary/50 hover:bg-primary/10" asChild>
-            <a href={portfolioData.resume} download="Great-Anthony_Umukoro_Resume.pdf" aria-label="Download resume PDF" title="Download resume PDF">
+            <a href={portfolioData.resumeDownload} download="Great-Anthony_Umukoro_Resume.pdf" aria-label="Download resume PDF" title="Download resume PDF">
               <Download className="w-4 h-4" />
             </a>
           </Button>
@@ -845,7 +845,7 @@ function ContactSection() {
         </div>
         
         <a 
-          href={portfolioData.resume}
+          href={portfolioData.resumeDownload}
           download="Great-Anthony_Umukoro_Resume.pdf"
           className="inline-flex items-center gap-2 text-primary hover:underline"
         >

@@ -6,6 +6,8 @@ export const portfolioData = {
   github: "https://github.com/GreatlyDev",
   linkedin: "https://www.linkedin.com/in/greatops/",
   resume: "/assets/Great-Anthony_Umukoro_Resume.pdf",
+  resumeView: "/resume",
+  resumeDownload: "/resume/download",
   
   summary: "Early-career DevOps and cloud engineering candidate completing a B.S. in Computer Science in December 2026. Built a FastAPI deployment-feedback service, containerized applications, and CI/CD workflows; brings operations experience monitoring alerts and troubleshooting robotics workflows at Amazon.",
   

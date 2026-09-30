@@ -29,13 +29,17 @@ pnpm build
 pnpm start
 ```
 
-The production preview runs at `http://localhost:3000`. Close it before rebuilding.
+The production preview runs at `http://localhost:3000`. While it is running, use a second terminal to run `pnpm test:resume-http`. Close the preview before rebuilding.
 
 ## Content
 
 The portfolio content is based on Great-Anthony's resume and selected GitHub work. Contact links include email, LinkedIn, GitHub, and resume.
 
-The resume is served from `public/assets/Great-Anthony_Umukoro_Resume.pdf`. Replace that file when updating it; its stable URL powers both View Resume and Download Resume. AWS and Terraform certifications are explicitly in progress.
+View Resume opens `/resume`, a responsive HTML reader using the supplied resume's content. Download Resume uses `/resume/download`, which serves the unchanged PDF with an attachment response header. The original PDF is still available at `/assets/Great-Anthony_Umukoro_Resume.pdf` for preview and existing links. Mobile browsers control their own saving interface.
+
+When updating the resume, replace `public/assets/Great-Anthony_Umukoro_Resume.pdf` and update `lib/portfolio-data.ts` and the resume-specific project highlights in `app/resume/page.tsx`. AWS and Terraform certifications are explicitly in progress. Web contact details remain email, LinkedIn, and GitHub.
+
+Run `pnpm test:resume-http` against a running preview to verify the reader, attachment headers, HEAD support, and unchanged PDF bytes. An alternative base URL can be supplied with `pnpm test:resume-http https://www.greatops.cloud`.
 
 ## Vercel Deployment
 
