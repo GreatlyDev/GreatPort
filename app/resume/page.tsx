@@ -11,45 +11,53 @@ export const metadata: Metadata = {
 // These highlights follow the supplied PDF; the portfolio has fuller project descriptions.
 const projects = [
   {
-    name: "ADFA",
-    title: "ADFA - Automated Deployment Feedback Assistant",
-    tech: "Python, FastAPI, SQLAlchemy, PostgreSQL, Docker, GitHub Actions",
-    bullets: [
-      "Built a FastAPI API and dashboard that ingests CI/CD logs, stores deployment history, and classifies failed, timed-out, and permission-denied deployment patterns.",
-      "Implemented REST endpoints and Alembic migrations; containerized the FastAPI/PostgreSQL stack with Docker Compose and added GitHub Actions CI plus pytest coverage for core API behavior.",
-    ],
-  },
-  {
     name: "Kairos",
-    title: "Kairos - Multi-Agent AI Knowledge Graph (4-person team)",
-    tech: "Morgan 2026 Hackathon - First Runner-Up",
+    title: "Kairos - AI Research Platform",
+    tech: "Deployment & Frontend AI Integration",
+    repo: null,
     bullets: [
-      "Team-built platform uses Gemini to turn research files into an interactive knowledge graph, with agent reasoning, WebSockets, and PostgreSQL/pgvector.",
+      "Handled deployment and integrated AI into the frontend of a Gemini-powered research platform with an interactive knowledge graph.",
+      "Earned 2nd Place (First Runner-Up) at Morgan's 2026 Hackathon as part of a four-person team.",
     ],
   },
   {
-    name: "StudyFlow",
-    title: "StudyFlow - AI Study Optimization Platform (Team Project)",
-    tech: "FastAPI, React, Vite, SQLite, JWT",
+    name: "StrawHats MLOps",
+    title: "StrawHats MLOps",
+    tech: "Deployment & Integration Contributor | 3-person course team",
+    repo: "https://github.com/GreatlyDev/StrawHats-MLOps",
     bullets: [
-      "Implemented OpenAI-backed recommendations and flashcard generation using saved study materials. Retained rule-based recommendations as the API fallback and served as Product Owner for the team prototype.",
+      "Deployed a containerized ML service to AWS EKS with CloudFormation/ECR; verified scaling, rollback and inference, then removed the temporary stack.",
+      "Implemented Kubernetes readiness and rollback logic, Prometheus/Grafana monitoring, and GitHub Actions release gates with verified container image digests.",
+    ],
+  },
+  {
+    name: "ADIA",
+    title: "ADIA - Deployment Risk & IaC Analysis",
+    tech: "Project Developer | TypeScript, Next.js, Supabase",
+    repo: "https://github.com/GreatlyDev/ADIA",
+    bullets: [
+      "Built TypeScript parsers for Terraform-plan and Checkov JSON, flagging IAM, networking and public-exposure changes with traceable evidence.",
+      "Implemented signed GitHub Actions webhook ingestion, idempotent Supabase persistence and a Next.js dashboard for seeded deployment-risk records.",
     ],
   },
   {
     name: "Cerebro OSRS",
-    title: "Cerebro OSRS - Account-Aware Recommendation Platform",
-    tech: "React, TypeScript, FastAPI, PostgreSQL, Redis",
+    title: "Cerebro OSRS",
+    tech: "In-development project | FastAPI, PostgreSQL, React",
+    repo: null,
     bullets: [
-      "Built an account-aware advisor combining structured game knowledge, OSRS Hiscores sync, and natural-language recommendations; designed a RuneLite companion scaffold for richer account context.",
+      "Added shared PostgreSQL-backed request limits and optional AI quotas to a FastAPI account-advisor backend with saved conversations and knowledge retrieval.",
+      "Built isolated local staging with database migrations and readiness checks; added backend, frontend and PostgreSQL checks in GitHub Actions.",
     ],
   },
 ]
 
 const skills = [
-  { label: "Programming", values: portfolioData.skills.languages },
-  { label: "Cloud / DevOps", values: [...portfolioData.skills.cloud, ...portfolioData.skills.devops] },
-  { label: "Backend / Data", values: ["FastAPI", ...portfolioData.skills.other, ...portfolioData.skills.databases, "pgvector"] },
-  { label: "AI / Frontend", values: [...portfolioData.skills.ai.filter((skill) => skill !== "pgvector"), ...portfolioData.skills.frameworks.filter((skill) => skill !== "FastAPI")] },
+  { label: "Cloud / Infrastructure", values: ["AWS EKS and ECR", "CloudFormation", "Kubernetes", "Terraform (certification study)"] },
+  { label: "Containers / Delivery", values: ["Docker", "Docker Compose", "GitHub Actions", "Git"] },
+  { label: "Monitoring / Operations", values: ["Prometheus", "Grafana", "Linux shell (basic)"] },
+  { label: "Programming / Backend", values: ["Python", "TypeScript", "JavaScript", "SQL", "FastAPI", "PostgreSQL", "pytest"] },
+  { label: "AI / Frontend", values: ["OpenAI", "Gemini", "LangChain", "React", "Next.js", "Vite"] },
 ]
 
 export default function ResumePage() {
@@ -76,7 +84,7 @@ export default function ResumePage() {
       <article className={styles.document} aria-labelledby="resume-name">
         <header className={styles.identity}>
           <h1 id="resume-name">{portfolioData.name}</h1>
-          <p className={styles.position}>{portfolioData.title}</p>
+          <p className={styles.position}>DevOps &amp; Cloud Engineering</p>
           <p className={styles.location}>{portfolioData.location}</p>
           <div className={styles.contacts}>
             <a href={`mailto:${portfolioData.email}`}><Mail size={16} aria-hidden="true" />{portfolioData.email}</a>
@@ -90,12 +98,6 @@ export default function ResumePage() {
           <h3>{portfolioData.education.school}</h3>
           <p>{portfolioData.education.degree}, expected December 2026</p>
           <p>GPA: 3.3 | Dean&apos;s List</p>
-          <p><strong>Relevant coursework:</strong> {portfolioData.education.coursework.join(", ")}</p>
-        </section>
-
-        <section className={styles.section} aria-labelledby="resume-summary">
-          <h2 id="resume-summary">Summary</h2>
-          <p>{portfolioData.summary}</p>
         </section>
 
         <section className={styles.section} aria-labelledby="resume-certifications">
@@ -121,7 +123,7 @@ export default function ResumePage() {
           <h2 id="resume-projects">Selected projects</h2>
           <div className={styles.entries}>
             {projects.map((project) => {
-              const repo = portfolioData.projects.find((entry) => entry.name === project.name)?.repo
+              const repo = project.repo
               return (
                 <div key={project.name} className={styles.entry}>
                   <h3>{project.title}</h3>

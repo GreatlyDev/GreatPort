@@ -136,15 +136,15 @@ export const portfolioData = {
       location: "Morgan State University",
       type: "leadership",
       dates: "Nov 2024 - Present",
-      description: "Lead a student organization focused on DevOps, cloud, automation, software delivery, and technical career preparation.",
+      description: "Lead a Morgan State student organization focused on DevOps, cloud, automation and technical career preparation.",
     },
     {
-      role: "SACS (Society for the Advancement of Computer Science) Board Member - Mentorship Coordinator",
+      role: "SACS (Society for the Advancement of Computer Science) - Mentorship Coordinator & Board Member",
       company: "Morgan State University",
       location: "Baltimore, MD",
       type: "leadership",
-      dates: "Present",
-      description: "Plan and organize career and technical events for Morgan State University's Computer Science organization.",
+      dates: "Dec 2025 - Present",
+      description: "Plan and organize career and technical events for Morgan State's Computer Science organization.",
     },
     {
       role: "Amnesty Associate",
@@ -152,7 +152,7 @@ export const portfolioData = {
       location: "Baltimore, MD",
       type: "work",
       dates: "Oct 2016 - Dec 2018",
-      description: "Monitored alerts in automated robotics operations, troubleshot issues, and helped restore workflow efficiency in a high-throughput environment.",
+      description: "Monitored alerts, troubleshot issues and helped restore workflow efficiency in automated robotics operations.",
     },
     {
       role: "Armed Transport Officer",
@@ -160,7 +160,7 @@ export const portfolioData = {
       location: "Baltimore, MD",
       type: "work",
       dates: "Jun 2021 - Feb 2023",
-      description: "Executed secure asset transport while following strict safety, operational security, communication, and risk-management protocols.",
+      description: "Executed secure asset transport under strict safety, security and communication protocols.",
     },
   ],
   
