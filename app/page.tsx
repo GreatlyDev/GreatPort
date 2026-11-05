@@ -1,9 +1,5 @@
-import { InfrastructureGalaxy } from "@/components/portfolio/variant-a-galaxy"
+import { StudioPortfolio } from "@/components/portfolio/studio-portfolio"
 
 export default function Home() {
-  return (
-    <main className="min-h-screen bg-background">
-      <InfrastructureGalaxy />
-    </main>
-  )
+  return <StudioPortfolio />
 }
