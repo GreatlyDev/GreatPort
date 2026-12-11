@@ -4,7 +4,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'Great-Anthony Umukoro | DevOps & Cloud Engineer',
-  description: 'Early-career DevOps and cloud engineer, Computer Science major at Morgan State University. Explore CI/CD, containerized applications, APIs, and AI projects.',
+  description: 'DevOps and cloud engineer with a B.S. in Computer Science from Morgan State University. Explore CI/CD, containerized applications, APIs, and AI projects.',
   icons: {
     icon: { url: '/portfolio-icon.svg', type: 'image/svg+xml' },
   },

@@ -9,12 +9,12 @@ export const portfolioData = {
   resumeView: "/resume",
   resumeDownload: "/resume/download",
   
-  summary: "Early-career DevOps and cloud engineering candidate completing a B.S. in Computer Science in December 2026. Hands-on project work includes AWS EKS deployment, CI/CD release checks, infrastructure analysis, and AI application integration.",
+  summary: "DevOps and cloud engineer with a B.S. in Computer Science from Morgan State University. Hands-on project work includes AWS EKS deployment, CI/CD release checks, infrastructure analysis, and AI application integration.",
   
   education: {
     school: "Morgan State University",
-    degree: "B.S. Computer Science",
-    graduation: "Expected Dec 2026",
+    degree: "B.S. in Computer Science",
+    graduation: "December 2026",
     honors: ["Dean's List", "GPA 3.3"],
     coursework: ["Operating Systems", "Computer Networks", "Computer Architecture", "Data Structures & Algorithms"],
   },
@@ -28,7 +28,7 @@ export const portfolioData = {
     {
       label: "Profile",
       title: "Professional Presence",
-      description: "Computer Science major building deployment tooling, APIs, and containerized applications.",
+      description: "Computer science graduate building deployment tooling, APIs, and containerized applications.",
       image: "/assets/hero/profile.jpg",
     },
     {

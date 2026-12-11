@@ -29,5 +29,5 @@ export const communityPhotos = [
   { src: "/assets/hero/morganhacks-runner-up.jpg", title: "Building with a team.", caption: "Morgan 2026 Hackathon, first runner-up with Kairos.", alt: "Great-Anthony and the Kairos team holding their second-place award" },
   { src: "/assets/hero/sacs-membership.jpg", title: "A place in the community.", caption: "Membership recognition from SACS (Society for the Advancement of Computer Science).", alt: "Great-Anthony receiving recognition from SACS (Society for the Advancement of Computer Science)" },
   { src: "/assets/hero/sacs-recognition.jpg", title: "Growing together.", caption: "Community recognition with SACS (Society for the Advancement of Computer Science) at Morgan State.", alt: "Group recognition with SACS (Society for the Advancement of Computer Science)" },
-  { src: "/assets/hero/profile.jpg", title: "Great-Anthony Umukoro.", caption: "DevOps & cloud engineering. Computer science at Morgan State University.", alt: "Great-Anthony Umukoro in a gray suit" },
+  { src: "/assets/hero/profile.jpg", title: "Great-Anthony Umukoro.", caption: "DevOps & cloud engineering. B.S. in Computer Science, Morgan State University.", alt: "Great-Anthony Umukoro in a gray suit" },
 ] as const
