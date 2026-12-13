@@ -1,0 +1,308 @@
+.orbit.cloud.skyscape {
+  --sky: #081a36;
+  --muted: #d6e2f5;
+  --accent: #ffbd92;
+  --ink: #fff;
+  overflow-x: clip;
+  overflow-y: clip;
+}
+
+.skyscape .cloud-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: #031c3c;
+  --sky-top: 107px;
+}
+.skyscape .cloud-scene :is(img, canvas) {
+  position: absolute;
+  top: var(--sky-top);
+  left: 0;
+  width: 100%;
+  height: calc(100% - var(--sky-top));
+  mask-image: linear-gradient(transparent, black 138px);
+}
+/* Keep the fallback measurable without showing it through the canvas fade. */
+.skyscape .cloud-scene:has(> canvas:not([hidden])) img { visibility: hidden; }
+.skyscape .cloud-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 66% 19% at 9% 15%, #02102cc9, #03132d78 54%, transparent),
+    radial-gradient(ellipse 33% 8% at 68% 44%, #03132dcc, #03132d88 55%, transparent),
+    radial-gradient(ellipse 37% 10% at 20% 61%, #03132dc9, #03132d91 49%, transparent),
+    radial-gradient(ellipse 43% 14% at 24% 82%, #061736b5, transparent),
+    linear-gradient(transparent 28%, #04163112 35%, #0717334a 41%, #07162f24 53%,
+      #091c365e 60%, #07173115 68%, #0511283b 87%, #04132b80);
+}
+.skyscape :where(#work, .closing, .sign-off, .location) { text-shadow: 0 1px 5px #071833bb; }
+.skyscape:has(.proof:not([hidden])) .cloud-scene::after {
+  background-image: linear-gradient(transparent 15%, #03132d99 34%, #03132d99 77%, #04132b80);
+}
+@media (max-width: 760px) {
+  .skyscape .cloud-scene { --sky-top: 82px; }
+  .skyscape .cloud-scene img { object-fit: cover; object-position: 70% top; }
+  .skyscape .cloud-scene :is(img, canvas) { mask-image: linear-gradient(transparent, black 88px); }
+  .skyscape .cloud-scene::after {
+    background:
+      radial-gradient(ellipse 120% 11% at 10% 9%, #021333a6, #07153866 55%, transparent),
+      radial-gradient(ellipse 102% 12% at 0 35%, #03173380, transparent),
+      radial-gradient(ellipse 100% 15% at 23% 69%, #05173390, transparent),
+      linear-gradient(#0515302e 8%, #0715345c 13%, transparent 16%, transparent 19%,
+        #031633a3 24%, #07173180 31%, #05152f86 39%, #07153911 43%, #0b17397d 49%,
+        #07142c91 56%, #09193838 60%, #071b3a7a 66%, #07173171 72%,
+        transparent 78%, #05173421 83%, #04163282 89%, #06193547);
+  }
+}
+.skyscape .masthead { display: flex; justify-content: space-between; }
+.skyscape .nav-links a { min-width: 44px; }
+.skyscape .nav-links a:first-child::before { position: static; margin-right: 5px; }
+.skyscape .panorama { min-height: clamp(570px, 71svh, 780px); }
+.skyscape .hero-copy { padding-block: 42px; }
+.skyscape .location { padding-block: 16px 28px; color: #fff; }
+.skyscape .quick-resume { display: none; }
+.skyscape .actions { text-shadow: 0 1px 6px #081029; }
+.skyscape .actions .primary { text-shadow: none; }
+@media (pointer: coarse) {
+  .skyscape .actions .primary:hover,
+  .skyscape .actions .primary:hover .lucide-arrow-down { transform: none; }
+}
+.skyscape h2 { font-size: 54px; font-weight: 600; }
+.skyscape h2 em { font: italic 400 1.18em/1 var(--serif); }
+.skyscape h2 span { color: var(--accent); }
+.skyscape #work { padding-top: 46px; }
+.skyscape #work-title { margin-bottom: 52px; }
+.skyscape .pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10%;
+  align-items: start;
+}
+.skyscape .pair article {
+  min-width: 0;
+  max-width: 504px;
+  scroll-margin-top: 32px;
+}
+.skyscape .pair article:first-child { margin-top: 34px; }
+.skyscape .project-intro { position: relative; }
+.skyscape .project-intro h3 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin: 0 0 12px;
+  font-size: 32px;
+  font-weight: 620;
+}
+.skyscape .project-intro h3 svg {
+  width: 38px;
+  height: 38px;
+  color: var(--accent);
+  stroke-width: 1.3;
+  transition: filter .3s;
+}
+.skyscape .project-intro small { font: 500 14px/1.25 var(--orbit-sans), sans-serif; color: var(--muted); white-space: nowrap; }
+.skyscape .project-intro p {
+  color: #e4edfe;
+  font-size: 18px;
+  line-height: 1.46;
+  text-wrap: pretty;
+  max-width: 460px;
+}
+.skyscape .project-actions {
+  margin-top: 11px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+  font-weight: 550;
+  font-size: 16px;
+}
+.skyscape .destination { color: var(--accent); }
+.skyscape .destination::after { content: ""; position: absolute; inset: 0; }
+.skyscape .project-actions .notes-toggle { position: relative; min-width: 44px; }
+.skyscape .project-actions :is(button,a) { gap: 6px; }
+.skyscape .project-actions svg { transition: transform .25s; }
+.skyscape .project-actions [aria-expanded="true"] svg { transform: rotate(180deg); }
+.skyscape .project-actions :is(button,a):is(:hover,:focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  color: #ffcca6;
+}
+.skyscape .project-intro:is(:hover,:focus-within) h3 svg { filter: drop-shadow(0 1px 8px #ff99568a); }
+.skyscape .proof {
+  padding: 17px 0 0;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  color: #ecf3ff;
+  animation: reveal-proof .3s ease-out;
+}
+.skyscape .proof p { margin-bottom: 18px; }
+.skyscape .proof > a { margin-top: 8px; color: var(--accent); }
+.skyscape .evidence { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.skyscape .evidence svg { color: var(--accent); }
+.skyscape .evidence span { padding: 8px 16px; border: 1px solid var(--line); border-radius: 5px; }
+.skyscape .project-media-toolbar { flex-wrap: wrap; }
+.skyscape .proof .project-media-stage { background: #071325; }
+.skyscape .lightbox-header p { margin: 0; }
+@media (max-height: 760px) and (orientation: landscape) {
+  .skyscape .project-lightbox[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 92dvh;
+  }
+  .skyscape .lightbox-header,
+  .skyscape .lightbox-footer { padding: 4px 12px; }
+  .skyscape .lightbox-image { height: 100%; max-height: none; }
+}
+@keyframes reveal-proof { from { opacity: 0; transform: translateY(-5px); } }
+.skyscape .passage {
+  height: clamp(120px, 11vw, 180px);
+  position: relative;
+  pointer-events: none;
+}
+.skyscape .closing {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10%;
+  align-items: center;
+  padding-block: 140px 54px;
+}
+.skyscape .biography { max-width: 485px; }
+.skyscape .biography p { margin-top: 17px; color: #e4edfe; font-size: 17px; }
+.skyscape .biography p:first-of-type { font-size: 22px; line-height: 1.42; color: white; }
+.skyscape .biography .links { color: var(--accent); font-size: 16px; }
+.skyscape .biography .links a:hover { color: white; }
+.skyscape .closing .moments-section { position: relative; min-width: 0; }
+.skyscape .moments-section .wrap { padding: 0; border: none; width: 100%; display: grid; }
+.skyscape .closing .gallery { display: block; }
+.skyscape .gallery-stage { background: transparent; max-height: 365px; }
+.skyscape .gallery-stage img[src$="/morganhacks-runner-up.jpg"] {
+  width: auto;
+  aspect-ratio: 1.12;
+  margin-inline: auto;
+  object-fit: cover;
+  object-position: center 68%;
+  border-radius: 8px;
+}
+.skyscape .gallery-aside { padding-top: 12px; }
+.skyscape .gallery-aside p { min-height: 4.5em; max-width: none; font-size: 15px; color: #e4edfe; }
+.skyscape .closing .section-heading {
+  grid-row: 2;
+  justify-content: center;
+  margin: 8px 0 0;
+}
+.skyscape .closing .gallery-controls { gap: 10px; }
+.skyscape .closing .gallery-aside p { text-align: center; text-wrap: balance; }
+.skyscape .closing .icon-button { background-color: #0e2038aa; }
+.skyscape .closing .section-heading > div:first-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.skyscape .closing :is(.photo-counter,.photo-selectors,.gallery-aside h3) { display: none; }
+.skyscape footer::before { content: none; background: none; }
+.skyscape .sign-off {
+  display: flex;
+  gap: 34px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-block: 24px 35px;
+  padding-bottom: max(35px, env(safe-area-inset-bottom));
+}
+.skyscape .sign-off .email { margin: 0 auto 0 0; font-size: 21px; font-weight: 500; }
+.skyscape .sign-off .email svg { color: var(--accent); }
+
+@media (min-width: 761px) and (max-height: 820px) {
+  .skyscape .panorama { min-height: 502px; }
+  .skyscape .hero-copy { padding-block: 24px; }
+  .skyscape .location { padding-block: 12px 16px; }
+  .skyscape #work { padding-top: 36px; }
+}
+@media (max-width: 1070px) {
+  .skyscape .pair, .skyscape .closing { gap: 6%; }
+  .skyscape .project-intro p { font-size: 17px; }
+  .skyscape .project-intro h3 { font-size: 27px; gap: 10px; }
+  .skyscape .project-intro h3 svg { width: 32px; height: 32px; }
+  .skyscape .project-intro small { font-size: 13px; }
+  .skyscape .closing { padding-block: 104px 34px; }
+  .skyscape h2 { font-size: 45px; }
+}
+/* Keep contrast tied to the copy as the sunlit wisps drift past. */
+@media (min-width: 761px) and (max-width: 1070px) and (orientation: portrait) {
+  .skyscape .actions .social-links { position: relative; }
+  .skyscape #kairos .project-intro::before,
+  .skyscape .actions .social-links::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -36px -60px;
+    background: radial-gradient(ellipse closest-side, #041630a8 50%, transparent);
+    pointer-events: none;
+  }
+  .skyscape #kairos .project-intro::before { inset: -25% -18% -40% -38%; }
+}
+@media (max-width: 760px) {
+  .skyscape .menu { margin: 0 0 0 -10px; }
+  .skyscape .nav-links {
+    background: var(--sky);
+    max-height: calc(100dvh - var(--header) - 8px);
+    overflow-y: auto;
+  }
+  .skyscape .contact-link { font-size: 14px; padding-inline: 15px; }
+  .skyscape .nav-links a:first-child::before { content: none; }
+  .skyscape .panorama { min-height: 0; }
+  .skyscape .hero-copy { padding-block: 32px 0; }
+  .skyscape .actions { flex-wrap: wrap; gap: 8px 22px; }
+  .skyscape .actions .social-links { display: none; }
+  .skyscape .actions .quick-resume { display: flex; font-size: 15px; gap: 4px; }
+  .skyscape .location { position: relative; padding-block: 201px 14px; font-size: 13px; }
+  .skyscape .location::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: -102px;
+    bottom: -30px;
+    width: 350px;
+    height: 108px;
+    background: radial-gradient(ellipse closest-side, #03173188 34%, transparent);
+    pointer-events: none;
+  }
+  .skyscape h2 { font-size: 38px; }
+  .skyscape #work { padding-top: 38px; }
+  .skyscape #work-title { margin-bottom: 42px; }
+  .skyscape .pair, .skyscape .closing { grid-template-columns: minmax(0, 1fr); gap: 42px; }
+  .skyscape .pair article { max-width: none; }
+  .skyscape .pair article:first-child { margin-top: 0; }
+  .skyscape .project-intro h3 { font-size: 25px; margin-bottom: 10px; }
+  .skyscape .project-intro p { font-size: 16px; }
+  .skyscape .project-actions { margin-top: 6px; font-size: 15px; column-gap: 24px; }
+  .skyscape .passage { height: 94px; }
+  .skyscape .closing { padding-block: 74px 18px; gap: 28px; }
+  .skyscape .gallery-aside p { min-height: 6em; }
+  .skyscape .biography p { font-size: 16px; }
+  .skyscape .biography p:first-of-type { font-size: 19px; }
+  .skyscape .biography .links { gap: 20px; font-size: 15px; }
+  .skyscape .sign-off { flex-wrap: wrap; gap: 12px; }
+  .skyscape .sign-off .email { font-size: 18px; width: 100%; justify-content: flex-start; }
+  .skyscape .sign-off .icon-button { margin-left: auto; }
+}
+@media (max-width: 405px) {
+  .skyscape h2 { font-size: 33px; }
+  .skyscape .hero-copy { padding-top: 24px; }
+  .skyscape .location { padding-top: 174px; }
+  .skyscape .project-intro h3 { flex-wrap: wrap; font-size: 23px; gap: 8px; }
+  .skyscape .project-intro small { font-size: 12px; }
+  .skyscape .biography .links { gap: 12px; font-size: 14px; }
+}
+@media (max-width: 355px) {
+  .skyscape .project-intro small { width: 100%; }
+  .skyscape .project-actions { column-gap: 15px; font-size: 14px; }
+  .skyscape .actions { column-gap: 12px; }
+}

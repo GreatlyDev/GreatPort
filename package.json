@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit --incremental false",
-    "test": "node scripts/verify-resume-download.mjs && node scripts/verify-portfolio-content.mjs && node scripts/verify-hydration-extension-guard.mjs && node scripts/verify-studio.mjs",
+    "test": "node scripts/verify-resume-download.mjs && node scripts/verify-portfolio-content.mjs && node scripts/verify-hydration-extension-guard.mjs && node scripts/verify-studio.mjs && node --test app/sky/cloud-field.test.mjs",
     "test:resume-http": "node scripts/verify-resume-http.mjs"
   },
   "dependencies": {
@@ -52,7 +52,7 @@
     "embla-carousel-react": "8.6.0",
     "input-otp": "1.4.2",
     "lucide-react": "^0.564.0",
-    "next": "16.4.3",
+    "next": "16.5.1",
     "next-themes": "^0.4.6",
     "react": "^19.3.1",
     "react-day-picker": "9.13.2",

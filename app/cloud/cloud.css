@@ -1,0 +1,158 @@
+.orbit.cloud {
+  --sky: #080b11;
+  --accent: #ffb184;
+  --muted: #bfc4cd;
+  --line: #eff5ff30;
+  --serif: var(--cloud-serif), Georgia, serif;
+}
+.cloud .brand { font-size: 23px; gap: 10px; white-space: nowrap; }
+.cloud .wordmark { font-weight: 400; }
+.cloud .sunmark {
+  width: 36px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  color: var(--accent);
+}
+.cloud .sunmark i { width: 100%; height: 2px; border-radius: 3px; background: currentColor; }
+.cloud .sunmark i:first-child { width: 26px; height: 13px; border-radius: 26px 26px 0 0; }
+.cloud .sunmark i:nth-child(3) { width: 26px; }
+.cloud .sunmark i:last-child { width: 14px; }
+.cloud .brand:hover i:first-child { transform: translateY(-3px); }
+.cloud .sunmark i:first-child { transition: transform .35s; }
+.cloud .nav-links a { color: #f7f9ff; }
+.cloud .contact-link { background: #09112544; border-color: #ffffff8c; }
+.cloud .contact-link:hover { background: #fff; color: var(--sky); }
+.cloud #starfield { opacity: .42; filter: brightness(2.3); }
+
+/* Keep the horizon in the same place as the light changes. */
+.cloud .sky {
+  position: absolute;
+  z-index: -2;
+  inset: calc(-1 * var(--header)) 0 -12px;
+  pointer-events: none;
+  overflow: hidden;
+  background: #081933;
+  mask-image: linear-gradient(black 72%, transparent 100%);
+}
+.cloud .sky-layers {
+  position: absolute;
+  inset: -1.8% -2.6%;
+  translate: var(--look, 0 0);
+  transition: translate 1.4s cubic-bezier(.2,.6,.3,1);
+  animation: cloud-drift 36s ease-in-out infinite alternate;
+}
+.cloud .sky img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 50%;
+}
+.cloud .sky img:nth-child(2) { opacity: 0; animation: cloud-dusk 62s ease-in-out infinite; }
+.cloud .sky img:nth-child(3) { opacity: 0; animation: cloud-night 62s ease-in-out infinite; }
+.cloud .sky[data-paused="true"] :is(.sky-layers, img) { animation-play-state: paused; }
+.cloud .sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #061125;
+  mask-image: linear-gradient(95deg, #000b 0%, #0008 33%, transparent 66%);
+}
+@keyframes cloud-drift {
+  from { transform: translateX(-1%) scale(1); }
+  to { transform: translateX(1%) scale(1.055); }
+}
+@keyframes cloud-dusk {
+  0%, 12%, 100% { opacity: 0; }
+  31%, 83% { opacity: 1; }
+}
+@keyframes cloud-night {
+  0%, 39%, 79%, 100% { opacity: 0; }
+  54%, 64% { opacity: 1; }
+}
+.cloud .byline { font-size: 17px; margin-bottom: 22px; color: #f9faff; }
+.cloud .byline a { width: 48px; height: 48px; }
+.cloud h1 { font-weight: 570; line-height: 1.02; }
+.cloud h1 em {
+  display: inline-block;
+  font: italic 400 1.26em/.94 var(--serif);
+}
+.cloud h1 span { font-family: var(--serif); font-style: italic; }
+.cloud .intro { margin-top: 22px; color: #f0f3fc; text-shadow: 0 1px 5px #0004; }
+.cloud .primary { background: #ffbd93; }
+.cloud .primary:hover { background: #ffdbc1; }
+.cloud .location { color: #d7dfeb; }
+.cloud .work { border: 0; padding-top: 32px; }
+.cloud h2 { font-weight: 530; }
+.cloud h3 { font-weight: 550; }
+.cloud footer::before {
+  background: url("/assets/hero/cloud-night.webp") 72% 52% / cover no-repeat;
+  mask-image: linear-gradient(transparent, black 30%, black 70%, #0005);
+}
+.cloud footer .band { padding-top: 106px; }
+.cloud footer .end { margin-top: 130px; }
+.cloud .views { background: #10141d; }
+.cloud .views [aria-pressed="true"] { color: var(--sky); background: #f8f7f5; }
+
+@media (min-width: 761px) and (max-height: 820px) {
+  .cloud .hero-copy { padding-block: 26px; }
+  .cloud .location { padding-block: 19px 28px; }
+  .cloud .work { padding-top: 24px; }
+}
+@media (max-width: 1100px) {
+  .cloud .brand { font-size: 20px; gap: 8px; }
+  .cloud .nav-links { gap: 25px; }
+  .cloud .sky img { object-position: 74% center; }
+  .cloud .sky::after { mask-image: linear-gradient(94deg, #000c, #000a 43%, transparent 71%); }
+}
+@media (max-width: 920px) {
+  .cloud .masthead { grid-template-columns: auto 1fr auto; }
+  .cloud .nav-links { justify-content: center; gap: 18px; font-size: 14px; }
+  .cloud .brand { font-size: 18px; }
+  .cloud .sunmark { width: 29px; }
+  .cloud .sunmark i:first-child { width: 22px; height: 11px; }
+  .cloud .sunmark i:nth-child(3) { width: 21px; }
+  .cloud .intro { font-size: 17px; }
+  .cloud .byline { font-size: 16px; }
+}
+@media (max-width: 760px) {
+  .cloud .masthead { grid-template-columns: 1fr auto auto; gap: 12px; }
+  .cloud .nav-links { align-items: stretch; gap: 0; font-size: 16px; }
+  .cloud .brand { font-size: 19px; }
+  .cloud .sky { background: #06193a; }
+  .cloud .sky-layers { inset: auto -3% -2%; height: 73%; mask-image: linear-gradient(transparent, black 32%); }
+  .cloud .sky img { object-position: 83% 50%; }
+  .cloud .sky::after { mask-image: linear-gradient(transparent 14%, #0009 54%, transparent 69%); }
+  .cloud .hero-copy { padding-top: 36px; }
+  .cloud .byline { margin-bottom: 17px; }
+  .cloud .byline a { width: 44px; height: 44px; }
+  .cloud .intro { margin-top: 17px; }
+  .cloud .location { padding-block: 218px 24px; }
+  .cloud .work { padding-top: 22px; }
+  .cloud footer::before { top: 92px; background-position: 80% 50%; }
+  .cloud footer .band { padding-top: 66px; }
+  .cloud footer .end { margin-top: 155px; }
+}
+@media (max-width: 530px) {
+  .cloud .brand { font-size: 17px; gap: 7px; }
+  .cloud .contact-link { padding-inline: 12px; }
+  .cloud .location { padding-top: 187px; }
+  .cloud .sky-layers { height: 64%; }
+  .cloud .sky img { object-position: 81% center; }
+  .cloud .sky::after { mask-image: linear-gradient(transparent 14%, #000a 58%, transparent 72%); }
+  .cloud .intro { font-size: 16px; }
+  .cloud .byline { font-size: 15px; }
+}
+@media (max-width: 405px) {
+  .cloud .masthead { gap: 6px; }
+  .cloud .contact-link svg { display: none; }
+}
+@media (max-width: 355px) {
+  .cloud .brand { font-size: 15px; }
+  .cloud .sunmark { width: 23px; }
+  .cloud .contact-link { font-size: 12px; padding-inline: 8px; }
+  .cloud .hero-copy { padding-top: 22px; }
+  .cloud .location { padding-top: 168px; }
+  .cloud footer h2 { font-size: 42px; }
+}

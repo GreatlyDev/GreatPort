@@ -96,9 +96,10 @@ export default function ResumePage() {
         <section className={styles.section} aria-labelledby="resume-education">
           <h2 id="resume-education">Education</h2>
           <h3>{portfolioData.education.school}</h3>
-          <p>{portfolioData.education.degree}, {portfolioData.education.graduation}</p>
+          <p>{portfolioData.education.degree}</p>
           <p>GPA: 3.3 | Dean&apos;s List</p>
-          <p>M.S. in Advanced Computing | Spring 2027 start | Expected May 2028</p>
+          <p>M.S. in Advanced Computing</p>
+          <p className={styles.dates}>Spring 2027 start | Expected May 2028</p>
         </section>
 
         <section className={styles.section} aria-labelledby="resume-certifications">
