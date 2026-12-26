@@ -101,7 +101,17 @@
   line-height: 1.12;
 }
 .nightfall .project-intro h3 svg { width: 42px; height: 36px; transition: transform .28s var(--settle); }
-.nightfall .project-intro h3 small { grid-column: 2; letter-spacing: 0; margin: 0; font: 430 13px/1.5 var(--orbit-sans); }
+.nightfall .project-intro h3 small {
+  grid-column: 2;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 430;
+  line-height: 1.5;
+  letter-spacing: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .nightfall .project-intro p {
   min-height: 0;
   text-wrap: pretty;
@@ -136,7 +146,7 @@
   .nightfall .project-intro h3 svg { grid-row: 1 / 3; width: 100%; height: auto; }
   .nightfall .project-intro h3:not(:has(small)) span { grid-row: 1 / 3; }
   .nightfall .project-intro h3 small { font-size: 14px; }
-  .nightfall .project-actions { font-size: clamp(14px,1.16vw,17px); gap: 8px clamp(12px,1.5vw,24px); }
+  .nightfall .project-actions { font-size: clamp(14px,1.16vw,17px); gap: 8px 12px; }
   .nightfall .project-actions .notes-toggle { margin-right: auto; }
 }
 

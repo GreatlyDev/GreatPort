@@ -15,9 +15,9 @@ const projects = {
   strawhats: {
     title: strawHats.name,
     description: "I deployed Iris on AWS EKS and recovered from a failed rollback while both pods stayed ready.",
-    action: "Try demo",
+    action: "Live demo",
     href: projectMedia.strawhats.href,
-    toggle: "Replay the 503",
+    toggle: "Replay rollback",
     context: "EKS test · Oct 17, 2026",
     source: [`${strawHats.repo}/blob/main/README.md#verified-aws-demonstration--october-17-2026`, "Test log"],
     gallery: "Demo screens",
@@ -150,6 +150,12 @@ function FindingRecord({ step }: { step: number }) {
 // A local review exercise based on the seeded Checkov finding. No deployment is touched.
 function ReviewDecision({ step }: { step: number }) {
   const [hold, decide] = useState<boolean>()
+  const result = useRef<HTMLParagraphElement>(null)
+
+  useLayoutEffect(() => {
+    if (step === 2 && hold !== undefined) result.current?.scrollIntoView({ block: "nearest" })
+  }, [hold, step])
+
   return (
     <div className="decision" hidden={step !== 2}>
       <div className="run-control" role="group" aria-label="Sample review decision">
@@ -157,7 +163,7 @@ function ReviewDecision({ step }: { step: number }) {
         <button type="button" aria-pressed={hold === false} onClick={() => decide(false)}>Approve</button>
         <button type="button" aria-pressed={hold === true} onClick={() => decide(true)}>Hold</button>
       </div>
-      <p role="status">{hold === undefined ? "" : hold
+      <p ref={result} role="status">{hold === undefined ? "" : hold
         ? "On hold. Ask the author to restrict SSH access and run the check again."
         : "This would leave port 22 open to every IP. Check the rule before approving."}</p>
     </div>

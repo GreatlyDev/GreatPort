@@ -96,6 +96,7 @@
 .skyscape .run-control button:hover { text-decoration: underline; text-underline-offset: 5px; }
 .skyscape .run-control svg { width: 16px; }
 .skyscape .decision p, .skyscape .sources p { font-size: 15px; color: var(--muted); margin-bottom: 6px; }
+.skyscape .decision p { scroll-margin-bottom: 16px; }
 .skyscape .sources p { flex-basis: 100%; text-wrap: pretty; }
 .skyscape .diagram-stage { position: relative; }
 .skyscape .diagram-origin {
