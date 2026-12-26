@@ -7,7 +7,6 @@ import { portfolioData as profile } from "@/lib/portfolio-data"
 import { Navigation } from "./sky/navigation"
 import { CloudLayer } from "./sky/cloud-layer"
 import { Project, ViewProjects } from "./sky/project"
-import { ProjectMark } from "./sky/project-diagram"
 import { BaltimoreTime, CopyEmail } from "./sky/contact"
 import "./orbit/orbit.css"
 import "./cloud/cloud.css"
@@ -104,12 +103,6 @@ export default function Home() {
       <footer id="contact" tabIndex={-1} aria-label="Contact">
         <div className="moonlight" aria-hidden="true">
           <CloudLayer night />
-        </div>
-        <div className="night-chart" aria-hidden="true">
-          <ProjectMark id="strawhats" />
-          <ProjectMark id="adia" />
-          <ProjectMark id="kairos" />
-          <ProjectMark id="cerebro" />
         </div>
         <div className="wrap invitation">
           <h2><a href={`mailto:${profile.email}`}>Get in touch <ArrowUpRight aria-hidden="true" /></a></h2>

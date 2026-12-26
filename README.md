@@ -1,6 +1,6 @@
 # GreatPort
 
-Great-Anthony Umukoro's DevOps and cloud engineering portfolio. Nightfall moves from a sunset above the clouds to a moonlit contact section. Opening a project lights its constellation in the closing sky for the rest of that page view.
+Great-Anthony Umukoro's DevOps and cloud engineering portfolio. Nightfall moves from a sunset above the clouds to a starry, moonlit contact section. Opening a project highlights the constellation beside its title for the rest of that page view.
 
 ## Stack
 
