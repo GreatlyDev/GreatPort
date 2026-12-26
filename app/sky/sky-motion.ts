@@ -108,6 +108,7 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   const scene = new THREE.Scene()
   const camera = new THREE.Camera()
   const mobile = image.naturalHeight > image.naturalWidth * 2
+  const nightfall = image.closest(".nightfall") !== null
   const mouse = matchMedia("(any-pointer: fine)")
   const artwork = new THREE.Texture(image)
   artwork.generateMipmaps = false
@@ -146,6 +147,7 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   let pointer: Point | null = null
   let last: Point | null = null
   let moving = false
+  let inRange = false
   let frame = 0
   let previous = 0
 
@@ -174,9 +176,12 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement) {
     uniforms.size.value.set(width, height)
     const baseHeight = Math.min(height, mobile ? 2320 : 2300)
     uniforms.stretch.value = height / baseHeight
-    if (mobile) {
+    if (mobile || nightfall) {
+      // Match the fallback's horizontal cover crop. The sun stays put as
+      // the sides of the artwork move out of view on narrower screens.
       const fraction = Math.min(1, width / (baseHeight * image.naturalWidth / image.naturalHeight))
-      uniforms.crop.value.set(fraction, .7 * (1 - fraction))
+      const anchor = mobile ? .7 : uniforms.sun.value.x
+      uniforms.crop.value.set(fraction, anchor * (1 - fraction))
     }
 
     const radius = Math.min(181, Math.max(112, width * .119))
@@ -247,23 +252,32 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement) {
 
   function visibility() {
     cancelAnimationFrame(frame)
+    window.removeEventListener("pointermove", move)
     previous = 0
-    release()
-    if (!document.hidden) frame = requestAnimationFrame(paint)
+    pointer = last = null
+    if (!inRange || document.hidden) return
+    window.addEventListener("pointermove", move, { passive: true })
+    frame = requestAnimationFrame(paint)
   }
 
   sizeScene()
   const observer = new ResizeObserver(sizeScene)
   observer.observe(image)
+  // The fallback keeps its layout box even while the canvas is visible.
+  const proximity = new IntersectionObserver(entries => {
+    inRange = entries[entries.length - 1].isIntersecting
+    visibility()
+  }, { rootMargin: "56px 0px" })
+  proximity.observe(image)
   mouse.addEventListener("change", sizeScene)
-  window.addEventListener("pointermove", move, { passive: true })
   window.addEventListener("scroll", release, { passive: true })
   window.addEventListener("blur", release)
   document.documentElement.addEventListener("pointerleave", release)
   document.addEventListener("visibilitychange", visibility)
-  visibility()
   return () => {
     cancelAnimationFrame(frame)
+    proximity.takeRecords()
+    proximity.disconnect()
     observer.disconnect()
     mouse.removeEventListener("change", sizeScene)
     window.removeEventListener("pointermove", move)

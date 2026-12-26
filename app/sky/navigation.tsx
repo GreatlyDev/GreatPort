@@ -5,7 +5,6 @@ import { ArrowUpRight, Menu, X } from "lucide-react"
 import { portfolioData as profile } from "@/lib/portfolio-data"
 
 const navigation = [
-  { href: "#top", label: "Home" },
   { href: "#work", label: "Projects" },
   { href: "#about", label: "About" },
   { href: profile.resumeView, label: "Resume" },

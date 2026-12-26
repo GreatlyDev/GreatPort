@@ -1,0 +1,444 @@
+/* Nightfall uses the existing sky, fonts and accent. Keep daylight framing independent
+   of both the contact scene and the amount of project evidence on screen. */
+.orbit.nightfall {
+  --rail: #e6edff45;
+  --body: #e7f0fc;
+  --settle: cubic-bezier(.32,.72,0,1);
+  --section-space: clamp(64px,8vw,124px);
+  background: #061834;
+  font-synthesis: none;
+}
+.nightfall .cloud-scene {
+  height: 2220px;
+  mask-image: linear-gradient(black 74%, transparent);
+}
+.nightfall .cloud-scene::after,
+.nightfall:has(.proof:not([hidden])) .cloud-scene::after {
+  background:
+    linear-gradient(100deg, #02132fd1, #05173665 23%, transparent 52%),
+    linear-gradient(transparent 330px, #08193324 470px, #061935b5 770px, #06193599 1150px, #061634ab);
+}
+
+/* Navigation and introduction */
+.nightfall .masthead { gap: clamp(28px,3vw,54px); height: 94px; }
+.nightfall .monogram { margin-right: auto; gap: 11px; font-size: 23px; font-weight: 620; letter-spacing: -.048em; }
+.nightfall .horizon-mark { width: 37px; height: 32px; color: var(--accent); }
+.nightfall .monogram:hover { color: white; }
+.nightfall .monogram:hover .horizon-mark { transform: translateY(-2px); }
+.nightfall .nav-links a:first-child::before { content: none; }
+.nightfall .nav-links a { color: #eef5ff; }
+.nightfall .nav-links a::after {
+  bottom: 4px;
+  height: 1px;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms var(--settle);
+}
+.nightfall .nav-links a:is(:hover,:focus-visible)::after { transform: scaleX(1); }
+.nightfall .contact-link { gap: .65em; padding-inline: 19px; background: none; border-color: #f8f5f080; }
+.nightfall .contact-link svg { width: 17px; }
+.nightfall .contact-link:hover svg { transform: translate(2px,2px); }
+.nightfall .panorama { min-height: clamp(532px,72svh,748px); }
+.nightfall .hero-copy { padding-block: 36px 46px; }
+.nightfall .byline {
+  margin-bottom: 20px;
+  gap: 14px;
+  font-size: clamp(16px,1.25vw,20px);
+  font-weight: 450;
+  letter-spacing: -.012em;
+}
+.nightfall .byline a { width: 46px; height: 46px; border: 1.5px solid #ffebd370; }
+.nightfall h1 { font-size: clamp(65px,7.55vw,116px); line-height: .96; font-weight: 540; letter-spacing: -.048em; }
+.nightfall h1 em { font-size: 1.23em; line-height: 1.03; letter-spacing: -.022em; }
+.nightfall h1 em::after {
+  content: "";
+  display: inline-block;
+  height: .11em;
+  width: .22em;
+  margin: 0 0 .01em .08em;
+  background: var(--accent);
+  border-radius: .11em .11em 0 0;
+}
+.nightfall .actions { margin-top: 36px; gap: 36px; }
+.nightfall .primary { padding-inline: 24px; gap: 19px; font-weight: 560; letter-spacing: -.015em; }
+.nightfall .social-links { gap: 26px; }
+.nightfall .social-links a { gap: 8px; }
+.nightfall .social-links a svg { width: 17px; }
+.nightfall .bearing {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font: 400 13px/1.5 var(--mono);
+  padding: 12px 0 34px;
+  color: #eff5ff;
+  text-shadow: 0 2px 5px #00132e;
+}
+.nightfall .bearing p { display: flex; gap: 9px; align-items: center; }
+.nightfall .bearing svg { width: 16px; }
+.nightfall .clock { padding-left: 16px; border-left: 1px solid #ffffff6b; line-height: 1.1; }
+.nightfall .clock:empty { border: 0; }
+
+/* The work index */
+.nightfall h2 { font-size: clamp(40px,4.3vw,67px); line-height: 1.06; font-weight: 510; letter-spacing: -.044em; }
+.nightfall #work { padding-top: clamp(42px,5vw,76px); }
+.nightfall #work-title { margin-bottom: clamp(34px,3.5vw,56px); }
+.nightfall #work article { border-top: 1px solid var(--rail); padding-block: clamp(26px,2.6vw,42px); }
+.nightfall .project-intro {
+  display: grid;
+  grid-template-columns: 29fr 39fr 32fr;
+  align-items: center;
+  column-gap: 3.8%;
+}
+.nightfall .project-intro h3 {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  gap: 4px 14px;
+  margin: 0;
+  font-size: clamp(24px,2.12vw,34px);
+  font-weight: 530;
+  letter-spacing: -.033em;
+  line-height: 1.12;
+}
+.nightfall .project-intro h3 svg { width: 42px; height: 36px; transition: transform .28s var(--settle); }
+.nightfall .project-intro h3 small { grid-column: 2; letter-spacing: 0; margin: 0; font: 430 13px/1.5 var(--orbit-sans); }
+.nightfall .project-intro p {
+  min-height: 0;
+  max-width: 45ch;
+  color: var(--body);
+  font-size: clamp(16px,1.2vw,18px);
+  letter-spacing: -.006em;
+  line-height: 1.54;
+}
+.nightfall .project-actions { justify-content: flex-end; margin: 0; gap: 6px 22px; font-size: 15px; letter-spacing: -.012em; }
+.nightfall .project-actions :is(a,button) { white-space: nowrap; font-weight: 520; }
+.nightfall .project-actions svg { width: 16px; transition: transform .24s var(--settle); }
+.nightfall .project-actions button:active { transform: translateY(1px); }
+.nightfall .destination { color: var(--body); }
+.nightfall .destination::after { content: none; }
+.nightfall .notes-toggle { color: var(--accent); }
+.nightfall .project-intro:has(.notes-toggle:is(:hover,:focus-visible)) h3 svg { transform: scale(1.12); }
+.nightfall .project-intro:has([aria-expanded=true]) h3 polyline { stroke-width: 1.4; }
+.nightfall .project-intro:is(:hover,:focus-within) h3 svg { filter: none; }
+.nightfall .project-intro h3 svg { color: #c6dcf6; }
+.nightfall article[data-seen] h3 svg,
+.nightfall .project-intro:is(:hover,:focus-within) h3 svg { color: var(--accent); }
+.nightfall article[data-seen] h3 circle:nth-of-type(3) { filter: drop-shadow(0 0 4px var(--accent)); }
+@media (min-width: 1111px) {
+  .nightfall .project-intro { grid-template-columns: 30fr 39fr 31fr; }
+  .nightfall .project-intro h3 {
+    grid-template-columns: clamp(45px,4.1vw,63px) 1fr;
+    gap: 3px clamp(12px,1.3vw,20px);
+    align-items: center;
+    font-size: clamp(25px,2.32vw,36px);
+  }
+  .nightfall .project-intro h3 svg { grid-row: 1 / 3; width: 100%; height: auto; }
+  .nightfall .project-intro h3:not(:has(small)) span { grid-row: 1 / 3; }
+  .nightfall .project-intro h3 small { font-size: 14px; }
+  .nightfall .project-actions { font-size: clamp(14px,1.16vw,17px); gap: 8px clamp(12px,1.5vw,24px); }
+  .nightfall .project-actions .notes-toggle { margin-right: auto; }
+}
+
+/* Biography and photographs */
+.nightfall .closing {
+  z-index: 1;
+  padding-block: var(--section-space);
+  border-top: 1px solid var(--rail);
+}
+.nightfall .biography { max-width: 510px; }
+.nightfall .biography p {
+  margin-top: 20px;
+  max-width: 44ch;
+  font-size: clamp(16px,1.2vw,19px);
+  letter-spacing: -.012em;
+  line-height: 1.58;
+  color: var(--body);
+}
+.nightfall .biography p:first-of-type {
+  margin-top: 30px;
+  font-size: clamp(21px,1.86vw,30px);
+  line-height: 1.4;
+  letter-spacing: -.031em;
+  text-wrap: pretty;
+  color: white;
+}
+.nightfall .biography .links { gap: 6px 26px; flex-wrap: wrap; margin-top: 24px; font-size: 15px; }
+.nightfall .biography .links a { gap: 7px; }
+.nightfall .gallery-stage { max-height: none; aspect-ratio: 1.48; border-radius: 8px; grid-area: 1 / 1 / 2 / -1; }
+.nightfall .closing .gallery-stage img { object-fit: cover; width: 100%; height: 100%; object-position: 50% 45%; border-radius: 0; }
+.nightfall .closing .gallery-stage img[src$="morganhacks-runner-up.jpg"] { object-position: center 57%; }
+.nightfall .closing .gallery-stage img[src$="profile.jpg"] { object-position: center 20%; }
+.nightfall .moments-section .wrap { align-items: start; grid-template-columns: 1fr auto; gap: 0 18px; }
+.nightfall .closing .gallery { display: contents; }
+.nightfall .closing .section-heading { grid-area: 2 / 2; margin: 14px 0 0; }
+.nightfall .closing .gallery-aside { grid-area: 2 / 1; padding-top: 18px; }
+.nightfall .closing .gallery-aside p {
+  min-height: 4.6em;
+  color: var(--body);
+  font-size: 14px;
+  text-align: left;
+  text-wrap: pretty;
+  line-height: 1.5;
+}
+.nightfall .closing .gallery-controls { gap: 4px; }
+.nightfall .closing .icon-button { background: none; border-color: var(--rail); }
+.nightfall .closing .icon-button:hover:not(:disabled) { background: white; color: #081a36; }
+
+/* The sky overlaps About. The mask stays still as the moon rises behind it,
+   so scrolling back up or jumping to Contact never exposes the image edge. */
+.nightfall #contact {
+  --overlap: clamp(180px,29svh,310px);
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(455px,64svh,755px);
+  view-timeline-name: --night;
+}
+.nightfall .moonlight {
+  position: absolute;
+  inset: calc(-1 * var(--overlap)) 0 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: clip;
+  background: linear-gradient(#061834, #030d20 29%, #020a18 62%);
+  mask-image: linear-gradient(transparent, #0003 8%, #000a 22%, black 38%);
+}
+.nightfall .moonlight::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--overlap) * .82) 0 -5%;
+  background:
+    linear-gradient(90deg, #02091166, transparent 70%),
+    linear-gradient(transparent 66%, #020a16c9),
+    url("/assets/hero/cloud-night.webp") 75% 47% / cover no-repeat;
+  mask-image: linear-gradient(transparent, #0006 8%, black 24%);
+}
+/* The same four constellations return above the horizon. Visited stories
+   stay lit even after their panels close, for this page view only. */
+.nightfall .night-chart {
+  position: absolute;
+  top: -7%;
+  width: 100%;
+  height: 26%;
+  color: #bbd6f4;
+  pointer-events: none;
+  z-index: -1;
+}
+.nightfall .night-chart svg {
+  position: absolute;
+  width: clamp(38px,5.4vw,90px);
+  height: auto;
+  opacity: .36;
+}
+.nightfall .night-chart polyline { opacity: .32; }
+.nightfall .night-chart svg:nth-child(1) { left: 12%; top: 30%; }
+.nightfall .night-chart svg:nth-child(2) { left: 33%; top: 2%; }
+.nightfall .night-chart svg:nth-child(3) { left: 55%; top: 36%; }
+.nightfall .night-chart svg:nth-child(4) { left: 78%; top: 12%; }
+.nightfall:has(#strawhats[data-seen]) .night-chart svg:nth-child(1),
+.nightfall:has(#adia[data-seen]) .night-chart svg:nth-child(2),
+.nightfall:has(#kairos[data-seen]) .night-chart svg:nth-child(3),
+.nightfall:has(#cerebro[data-seen]) .night-chart svg:nth-child(4) {
+  opacity: 1;
+  color: var(--accent);
+}
+.nightfall .invitation {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding-block: 82px;
+}
+.nightfall .invitation h2 {
+  font-size: clamp(76px,9.4vw,156px);
+  letter-spacing: -.054em;
+  line-height: 1.02;
+  word-spacing: .03em;
+  font-weight: 490;
+}
+.nightfall .invitation h2 a { gap: .15em; }
+.nightfall .invitation h2 svg { height: .83em; width: .83em; color: var(--accent); stroke-width: 1.34; }
+.nightfall .invitation h2 a:hover svg { transform: translate(5%,-5%); }
+.nightfall .address { display: flex; align-items: center; gap: 6px; margin-top: 20px; color: #ecf2fc; }
+.nightfall .email { margin: 0; letter-spacing: -.025em; font-size: clamp(20px,2vw,29px); font-weight: 430; }
+.nightfall .email:hover { color: white; text-decoration: underline; text-underline-offset: .22em; }
+.nightfall .copy-mail { width: 44px; position: relative; gap: 0; color: var(--accent); }
+.nightfall .copy-mail svg { width: 19px; height: 19px; stroke-width: 1.65; }
+.nightfall .copy-mail span:not(:empty) {
+  position: absolute;
+  top: 98%;
+  right: 0;
+  background: #132b48;
+  color: white;
+  font-size: 13px;
+  padding: 6px 10px;
+  white-space: nowrap;
+  border-radius: 6px;
+}
+.nightfall .colophon {
+  display: flex;
+  gap: 36px;
+  align-items: center;
+  border-top: 1px solid var(--rail);
+  padding-block: 26px max(32px,env(safe-area-inset-bottom));
+}
+.nightfall .signature { font-weight: 500; letter-spacing: -.02em; margin-right: auto; gap: 12px; }
+.nightfall .signature .horizon-mark { width: 30px; }
+.nightfall .colophon .icon-button { background: transparent; }
+.nightfall .colophon .icon-button:hover { background: white; }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 620px) {
+    .nightfall .moonlight::before {
+      animation: moonrise linear both;
+      animation-timeline: --night;
+      animation-range: entry 0% entry 100%;
+    }
+    .nightfall .invitation {
+      animation: greet linear both;
+      animation-timeline: --night;
+      animation-range: entry 8% entry 83%;
+    }
+    .nightfall .night-chart {
+      animation: starlight linear both;
+      animation-timeline: --night;
+      animation-range: entry 0% entry 66%;
+    }
+  }
+}
+@keyframes starlight {
+  from { transform: translateY(12px); opacity: .1; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes moonrise {
+  from { transform: translateY(5%); opacity: .68; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes greet {
+  from { transform: translateY(18px); opacity: .78; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (max-width: 1110px) {
+  .nightfall { --gutter: 6%; }
+  .nightfall .project-intro { grid-template-columns: 38% 1fr; row-gap: 6px; }
+  .nightfall .project-intro h3 { align-self: start; }
+  .nightfall .project-actions { grid-column: 2; justify-content: flex-start; }
+  .nightfall .closing { gap: 7%; }
+  .nightfall .gallery-stage { aspect-ratio: 1.2; }
+  .nightfall .moments-section .wrap { display: flex; flex-direction: column; gap: 0; }
+  .nightfall .closing .gallery { display: block; width: 100%; }
+  .nightfall .closing .gallery-aside p { min-height: 4.5em; }
+  .nightfall .closing .section-heading { order: 1; margin-top: 8px; }
+  .nightfall .invitation h2 { font-size: 8.8vw; }
+  .nightfall .masthead { gap: 24px; }
+}
+@media (min-width: 761px) and (max-width: 1110px) {
+  .nightfall .cloud-scene::after, .nightfall:has(.proof:not([hidden])) .cloud-scene::after {
+    background: linear-gradient(92deg,#051632c4, #0717395e 50%, transparent 76%),
+                linear-gradient(transparent 500px, #061633a3 745px, #061732ad);
+  }
+  .nightfall .actions .social-links::before { inset: -24px -16px; }
+  .nightfall .actions { gap: 22px; }
+  .nightfall .colophon { gap: 22px; }
+  .nightfall .project-actions { column-gap: 16px; }
+  .nightfall .project-intro h3 { gap: 8px; }
+  .nightfall .closing .links { gap: 0 15px; font-size: 14px; margin-top: 14px; }
+  .nightfall .bearing { padding-bottom: 24px; }
+  .nightfall .closing .biography p:first-of-type { margin-top: 18px; }
+}
+@media (max-width: 760px) {
+  .orbit.nightfall { --header: 76px; --section-space: 60px; }
+  .nightfall .masthead { height: var(--header); gap: 14px; }
+  .nightfall .monogram { font-size: 19px; gap: 8px; }
+  .nightfall .horizon-mark { width: 31px; height: 27px; }
+  .nightfall .masthead nav { order: 3; }
+  .nightfall .masthead .menu { margin: 0 -10px 0 0; }
+  .nightfall .masthead .nav-links { background: #081b36f7; }
+  .nightfall .contact-link { font-size: 14px; padding: 0 14px; }
+  .nightfall .contact-link svg { display: none; }
+  .nightfall .panorama { min-height: 0; }
+  .nightfall .hero-copy { padding-block: 36px 0; }
+  .nightfall .byline { margin-bottom: 19px; font-size: 15px; gap: 11px; }
+  .nightfall .byline a { width: 44px; height: 44px; }
+  .nightfall h1 { font-size: clamp(39px,12.8vw,84px); }
+  .nightfall .actions { margin-top: 26px; gap: 22px; }
+  .nightfall .primary { padding-inline: 19px; min-height: 48px; gap: 13px; }
+  .nightfall .quick-resume { position: relative; isolation: isolate; text-shadow: 0 2px 5px #04132f; }
+  .nightfall .quick-resume::before {
+    content: "";
+    position: absolute;
+    inset: -36px -42px;
+    z-index: -1;
+    background: radial-gradient(ellipse closest-side,#0618356e 20%,transparent);
+    pointer-events: none;
+  }
+  .nightfall .bearing { padding: 190px 0 14px; font-size: 12px; gap: 12px; }
+  .nightfall .clock { padding-left: 12px; }
+  .nightfall .cloud-scene {
+    --sky-top: clamp(84px,calc(84px + (100vw - 390px)*.3),189px);
+    height: calc(2300px + var(--sky-top));
+  }
+  .nightfall .cloud-scene::after, .nightfall:has(.proof:not([hidden])) .cloud-scene::after {
+    background: linear-gradient(#03162d4d 180px,#05133277 292px,transparent 390px,transparent 425px,
+      #03142b8f 510px,#03163393 600px,#071c3db0 1240px,#05173392);
+  }
+  .nightfall #work { padding-top: 48px; }
+  .nightfall #work-title { margin-bottom: 28px; }
+  .nightfall h2 { font-size: clamp(33px,8.75vw,50px); }
+  .nightfall #work article { padding-block: 26px 22px; }
+  .nightfall .project-intro { display: block; }
+  .nightfall .project-intro h3 { display: flex; gap: 6px 12px; flex-wrap: wrap; font-size: clamp(24px,6vw,31px); }
+  .nightfall .project-intro h3 svg { width: 33px; height: 30px; }
+  .nightfall .project-intro h3 small { margin: 0; font-size: 12px; }
+  .nightfall #kairos .project-intro h3 small { font-size: clamp(11px,3.1vw,13px); }
+  .nightfall .project-intro p { margin: 12px 0 6px; font-size: 16px; line-height: 1.48; }
+  .nightfall .project-actions { column-gap: 20px; }
+  .nightfall .closing { display: flex; flex-direction: column; align-items: stretch; gap: 26px; }
+  .nightfall .biography p:first-of-type { margin-top: 20px; font-size: 21px; }
+  .nightfall .biography p, .nightfall .biography .links { margin-top: 14px; }
+  .nightfall .biography .links { column-gap: 21px; }
+  .nightfall .gallery-stage { aspect-ratio: 1.36; }
+  .nightfall .closing .gallery-aside { padding-top: 12px; }
+  .nightfall .closing .gallery-aside p { min-height: 4.5em; }
+  .nightfall #contact { min-height: clamp(438px,58svh,618px); --overlap: 156px; }
+  .nightfall .invitation { padding-block: 136px 54px; }
+  .nightfall .invitation h2 { font-size: clamp(40px,12.8vw,80px); }
+  .nightfall .email { font-size: clamp(16px,4.65vw,24px); }
+  .nightfall .address { margin-top: 10px; }
+  .nightfall .colophon { gap: 16px; padding-block: 20px max(24px,env(safe-area-inset-bottom)); justify-content: space-between; }
+  .nightfall .colophon .signature { display: none; }
+  .nightfall .colophon .social-links { gap: 22px; }
+}
+@media (max-width: 389px) {
+  .nightfall .hero-copy { padding-top: 26px; }
+  .nightfall .byline { margin-bottom: 15px; }
+  .nightfall .actions { gap: 16px; }
+  .nightfall .monogram { font-size: 17px; }
+  .nightfall .masthead { gap: 10px; }
+  .nightfall .contact-link { font-size: 13px; }
+  .nightfall .project-actions { column-gap: 12px; font-size: 14px; }
+  .nightfall .project-actions :is(a,button), .nightfall .biography .links a { gap: 4px; }
+  .nightfall .project-intro h3 small { flex-basis: 100%; }
+  .nightfall .biography .links { font-size: 14px; column-gap: 12px; }
+  .nightfall .bearing { padding-top: 213px; }
+}
+@media (min-width: 761px) and (max-height: 740px) {
+  .nightfall .masthead { height: 72px; }
+  .nightfall .panorama { min-height: 482px; }
+  .nightfall .hero-copy { padding-block: 32px 44px; }
+  .nightfall h1 { font-size: clamp(64px,7.35vw,94px); }
+  .nightfall .actions { margin-top: 25px; }
+  .nightfall .bearing { padding-bottom: 22px; }
+}
+@media (max-height: 619px) {
+  .nightfall #contact { min-height: 0; }
+  .nightfall .night-chart { top: -7%; height: 16%; }
+  .nightfall .night-chart svg { width: 35px; }
+  .nightfall .invitation { padding-block: 64px 48px; }
+}
+@media (prefers-contrast: more) {
+  .nightfall .cloud-scene, .nightfall .moonlight { opacity: .44; }
+  .nightfall .nav-links { background: #061735; }
+  .orbit.nightfall { --rail: #90a0b6; }
+}

@@ -1,0 +1,19 @@
+/* At 2113px high the 1024 × 1536 sky fills 1408.67px horizontally.
+   Crop the sides below that width, anchored to the same sun as sky-motion.ts. */
+@media (min-width: 761px) and (max-width: 1408.67px) {
+  .nightfall .cloud-scene img {
+    object-fit: cover;
+    object-position: 76.3% top;
+  }
+}
+
+/* The tighter crop puts brighter cloud banks behind the name and actions. */
+@media (min-width: 761px) and (max-width: 1110px) {
+  .nightfall .cloud-scene::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: radial-gradient(ellipse 52% 340px at 27% 430px, #06183452, #06183438 50%, transparent 89%);
+  }
+}

@@ -1,51 +1,269 @@
 "use client"
 
 import { useState, type MouseEvent } from "react"
-import { ArrowDown, ArrowUpRight, ChevronDown, FileCheck2, Github, Layers, Map, Network } from "lucide-react"
+import { ArrowDown, ArrowUpRight, ChevronDown, RotateCcw } from "lucide-react"
 import { ProjectGallery } from "@/components/portfolio/studio-galleries"
 import { portfolioData } from "@/lib/portfolio-data"
 import { projectMedia } from "@/lib/studio-media"
+import { ProjectDiagram, ProjectMark, type ProjectId } from "./project-diagram"
+import "./walkthrough.css"
 
 const adia = portfolioData.projects.find(p => p.name === "ADIA")!
 const strawHats = portfolioData.projects.find(p => p.name === projectMedia.strawhats.title)!
 
 const projects = {
   strawhats: {
-    icon: Layers,
     title: strawHats.name,
-    description: "I deployed an ML service on AWS EKS and verified scaling, rollback and model predictions.",
-    action: "Open browser demo",
+    description: "I deployed Iris on AWS EKS. A rollback returned HTTP 503, but both pods stayed ready through the retry.",
+    action: "Try demo",
     href: projectMedia.strawhats.href,
-    toggle: "Screenshots",
-    notes: "Our three-person team took down the temporary AWS stack after testing. The demo runs in your browser.",
-  },
-  kairos: {
-    icon: Network,
-    title: projectMedia.kairos.title,
-    description: "I integrated Gemini into our research app. We placed second at the Morgan 2026 Hackathon.",
-    action: "Visit waitlist",
-    href: projectMedia.kairos.href,
-    toggle: "Screenshots",
-    notes: "Kairos connects research files in an interactive knowledge graph. I handled deployment for our four-person team.",
+    toggle: "Replay the 503",
+    context: "EKS test · Oct 17, 2026",
+    source: [`${strawHats.repo}/blob/main/README.md#verified-aws-demonstration--october-17-2026`, "Test log"],
+    gallery: "Demo screens",
+    start: 2,
+    stages: [
+      ["Deploy", "One pod serving", "The first generation handled a prediction for Iris setosa. That told me the service could reach the model."],
+      ["Scale", "Two healthy pods", "After scaling up, I checked that the two ready pods each had a matching service endpoint."],
+      ["Rollback", "503 on rollback", "The request failed before the model changed. Generation 2 stayed ready. How many replicas would the snapshot restore?"],
+    ],
   },
   adia: {
-    icon: FileCheck2,
     title: adia.name,
-    description: "I built a tool that flags risky Terraform changes and shows the evidence behind each finding.",
-    action: "View code on GitHub",
+    description: "I built a Terraform review tool that connects a failed security check to the exact resource in a deployment plan.",
+    action: "View code",
     href: adia.repo,
-    toggle: "How it works",
-    notes: "My parsers check for changes in network rules and public access. The dashboard uses sample records.",
+    toggle: "Trace the finding",
+    context: "Sample finding · seed.sql",
+    source: [`${adia.repo}/blob/main/supabase/seed.sql#L272-L277`, "Inspect sample data"],
+    start: 1,
+    stages: [
+      ["Plan", "A new security group", "My parser kept this address from the first planned change. The same address appears in the scan, tying the finding to this group."],
+      ["Finding", "SSH open to anyone", "Checkov found a rule allowing any IP to reach port 22. ADIA matched the finding to the web security group."],
+      ["Review", "Would you ship it?", "The sample records the rule, the affected resource and its file. Decide whether this change is ready."],
+    ],
+  },
+  kairos: {
+    title: projectMedia.kairos.title,
+    description: "Two sockets opened for one stream in our 1,000-node research graph. I integrated Gemini and deployed the app.",
+    action: "Waitlist",
+    href: projectMedia.kairos.href,
+    toggle: "Trace the duplicate",
+    source: ["https://devpost.com/software/kairos-kos", "Team write-up"],
+    gallery: "Award & site",
   },
   cerebro: {
-    icon: Map,
     title: projectMedia.cerebro.title,
-    description: "I'm building a quest planner that uses your Old School RuneScape account data.",
+    description: "I gave my RuneScape advisor a shared PostgreSQL request limit so switching FastAPI workers can’t reset the count.",
     action: null,
     href: null,
-    toggle: "View build screenshots",
-    notes: "This local build uses an empty test account. No live player data or AI provider is connected.",
+    toggle: "Test the limit",
+    context: "Interactive example · Two requests",
+    gallery: "Local screens",
   },
+} as const satisfies Record<ProjectId, unknown>
+
+function Walkthrough({ id }: { id: ProjectId }) {
+  if (id === "cerebro") return <QuotaDemo />
+  if (id === "kairos") return <ResearchDemo />
+  return <ProjectStory id={id} />
+}
+
+function ProjectStory({ id }: { id: "strawhats" | "adia" }) {
+  const story = projects[id]
+  const [step, select] = useState<number>(story.start)
+  const [retried, retry] = useState(false)
+  const rollback = id === "strawhats" && step === 2
+  return (
+    <section className="walkthrough" aria-label={`${story.title} walkthrough`}>
+      <div className="story">
+        <p className="story-context">{story.context}</p>
+        <div className="stage-detail" id={`${id}-detail`} aria-live="polite" aria-atomic="true">
+          {story.stages.map(([label, title, text], index) => (
+            <div key={label} aria-hidden={index !== step}>
+              {retried && index === 2 ? (
+                <>
+                  <h4>Snapshot restored</h4>
+                  <p>The retry restored the saved snapshot as generation 3. It already contained two replicas. We removed the stack after the test.</p>
+                </>
+              ) : (
+                <>
+                  <h4>{title}</h4>
+                  <p>{text}</p>
+                </>
+              )}
+              {id === "adia" && <FindingRecord step={index} />}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="support">
+        <ProjectDiagram id={id} step={step} retried={retried} />
+        <div className="stage-buttons" role="group" aria-label={`${story.title} steps`}>
+          {story.stages.map(([label], index) => (
+            <button key={label} type="button" aria-pressed={step === index}
+              aria-controls={`${id}-detail`} onClick={() => { select(index); retry(false) }}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {id === "strawhats" ? (
+          <div className="run-control">
+            <span>{["Generation 1", "Generation 2", retried ? "Generation 3" : "HTTP 503"][step]}</span>
+            <button type="button" className="retry" onClick={() => {
+              if (rollback) retry(!retried)
+              else select(step + 1)
+            }} aria-controls="strawhats-detail">
+              {rollback && <RotateCcw aria-hidden />}
+              {rollback ? (retried ? "Replay 503" : "Retry rollback") : step ? "Attempt rollback" : "Scale to two"}
+            </button>
+          </div>
+        ) : <ReviewDecision step={step} />}
+      </div>
+      <div className="sources">
+        <a href={story.source[0]} target="_blank" rel="noopener noreferrer">{story.source[1]} <ArrowUpRight aria-hidden /></a>
+        {id === "strawhats" && <ProjectGallery project={id} trigger={projects.strawhats.gallery} />}
+      </div>
+    </section>
+  )
+}
+
+// Verbatim values, in source order, from ADIA's public supabase/seed.sql.
+const findingLines = [
+  "CKV_AWS_24",
+  "Ensure no security groups allow ingress from all IPs to port 22",
+  "aws_security_group.web",
+  "infra/demo/security_group.tf",
+]
+
+function FindingRecord({ step }: { step: number }) {
+  return (
+    <div className="record" aria-label="Checkov sample in seed.sql">
+      {findingLines.map((value, i) => (
+        <code key={value} data-emphasis={(step === 0 ? i === 2 : step === 1 ? i < 2 : i === 3) || undefined}>
+          <span aria-hidden="true">{272 + i}</span>{value}
+        </code>
+      ))}
+    </div>
+  )
+}
+
+// A local review exercise based on the seeded Checkov finding. No deployment is touched.
+function ReviewDecision({ step }: { step: number }) {
+  const [hold, decide] = useState<boolean>()
+  return (
+    <div className="decision" hidden={step !== 2}>
+      <div className="run-control" role="group" aria-label="Sample review decision">
+        <span>Your call</span>
+        <button type="button" aria-pressed={hold === false} onClick={() => decide(false)}>Approve</button>
+        <button type="button" aria-pressed={hold === true} onClick={() => decide(true)}>Hold</button>
+      </div>
+      <p role="status">{hold === undefined ? "" : hold
+        ? "On hold. Ask the author to restrict SSH access and run the check again."
+        : "This would leave port 22 open to every IP. Check the rule before approving."}</p>
+    </div>
+  )
+}
+
+// Small local reproduction of the duplicate socket incident in the team write-up.
+// A single event travels once per connection. No network or model call is needed.
+const socketSteps = [
+  ["Sockets", "Two sockets open", "React Strict Mode exposed a duplicate WebSocket connection in development. Follow one sample graph update through both sockets."],
+  ["Duplicate", "One sent, two received", "Each connection carries a copy of the same update. Follow the two paths to the browser, then try the fix."],
+  ["Single", "One update arrives", "Our team used a React ref to manage the connection. With only one active socket, the same event reaches the browser once."],
+] as const
+
+function ResearchDemo() {
+  const [step, select] = useState(0)
+  const [sequence, send] = useState(0)
+  const sockets = step === 2 ? 1 : 2
+  function advance() {
+    if (step < 2) {
+      select(step + 1)
+      send(1)
+    } else send(n => n + 1)
+  }
+  return (
+    <section className="walkthrough" aria-label="Kairos WebSocket replay">
+      <div className="story">
+        <p className="story-context">WebSocket incident · Local replay</p>
+        <div className="stage-detail" id="kairos-detail" aria-live="polite" aria-atomic="true">
+          {socketSteps.map(([label, title, body], i) => (
+            <div key={label} aria-hidden={step !== i}>
+              <h4>{title}</h4>
+              <p>{body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="support">
+        <ProjectDiagram id="kairos" step={step} sequence={sequence} />
+        <div className="stage-buttons" role="group" aria-label="WebSocket replay steps">
+          {socketSteps.map(([label], i) => (
+            <button key={label} type="button" aria-pressed={step === i}
+              aria-controls="kairos-detail" onClick={() => { select(i); send(i ? 1 : 0) }}>{label}</button>
+          ))}
+        </div>
+        <div className="run-control">
+          <span role="status">{step ? `Event ${sequence} · ${sockets} received` : "2 sockets"}</span>
+          <button type="button" className="retry" onClick={advance} aria-controls="kairos-detail">
+            {step === 0 ? "Send one event" : step === 1 ? "Fix & resend" : "Send again"}
+          </button>
+        </div>
+      </div>
+      <div className="sources">
+        <p>Our four-person team also won Best Use of Gemini API at MorganHacks 2026.</p>
+        <a href={projects.kairos.source[0]} target="_blank" rel="noopener noreferrer">{projects.kairos.source[1]} <ArrowUpRight aria-hidden /></a>
+        <ProjectGallery project="kairos" trigger={projects.kairos.gallery} initialSlide={1} />
+      </div>
+    </section>
+  )
+}
+
+// A deliberately tiny, local illustration of a shared budget. No API calls or real usage data.
+function QuotaDemo() {
+  const [history, setHistory] = useState<string[]>([])
+  const [blocked, setBlocked] = useState("")
+  const used = history.length
+  function request(worker: string) {
+    if (used === 2) setBlocked(worker)
+    else setHistory([...history, worker])
+  }
+  const titles = ["Two slots to share", "One request left", "No slots left"]
+  const messages = [
+    "Send a request to either worker. They both read the same count from PostgreSQL.",
+    `Worker ${history[0]} used the first slot. Send the next request to either worker and watch the shared count.`,
+    `Request order was ${history.join(" then ")}. Send one more request to see how the shared limit works.`,
+  ]
+  return (
+    <section className="walkthrough" aria-label="Cerebro request limit simulator">
+      <div className="story">
+        <p className="story-context">{projects.cerebro.context}</p>
+        <div className="stage-detail" id="cerebro-detail" aria-live="polite" aria-atomic="true">
+          <div>
+            <h4>{blocked ? "Request blocked" : titles[used]}</h4>
+            <p>{blocked ? `Worker ${blocked} found both slots in use. The count stays at two, even when the next request switches workers.` : messages[used]}</p>
+          </div>
+        </div>
+      </div>
+      <div className="support">
+        <ProjectDiagram id="cerebro" step={used} worker={blocked || history[used - 1]} blocked={!!blocked} />
+        <div className="stage-buttons quota" role="group" aria-label="Send a request or reset the example">
+          {["A", "B"].map(worker => (
+            <button key={worker} type="button" aria-controls="cerebro-detail" onClick={() => request(worker)}>
+              Send to {worker}
+            </button>
+          ))}
+          <button type="button" disabled={!used} onClick={() => { setHistory([]); setBlocked("") }}>
+            <RotateCcw aria-hidden /> Reset
+          </button>
+        </div>
+      </div>
+      <div className="sources">
+        <ProjectGallery project="cerebro" trigger={projects.cerebro.gallery} initialSlide={1} />
+      </div>
+    </section>
+  )
 }
 
 export function ViewProjects() {
@@ -71,50 +289,34 @@ export function ViewProjects() {
   )
 }
 
-export function Project({ id }: { id: keyof typeof projects }) {
+export function Project({ id }: { id: ProjectId }) {
   const [expanded, setExpanded] = useState(false)
-  const { title, icon: Icon, description, action, href, notes, toggle } = projects[id]
+  const [seen, setSeen] = useState(false)
+  const { title, description, action, href, toggle } = projects[id]
   return (
-    <article id={id} aria-labelledby={`${id}-title`}>
+    <article id={id} data-seen={seen || undefined} aria-labelledby={`${id}-title`}>
       <div className="project-intro">
         <h3 id={`${id}-title`}>
-          <Icon aria-hidden="true" />{title}
+          <ProjectMark id={id} /><span>{title}</span>
+          {id === "kairos" && <small>2nd place · MorganHacks 2026</small>}
           {id === "cerebro" && <small>In development</small>}
         </h3>
         <p>{description}</p>
         <div className="project-actions">
+          <button type="button" className="notes-toggle"
+            aria-label={`${expanded ? "Close story" : toggle}: ${title}`} aria-controls={`${id}-proof`} aria-expanded={expanded}
+            onClick={() => { setExpanded(!expanded); setSeen(true) }}>
+            {expanded ? "Close story" : toggle} <ChevronDown aria-hidden="true" />
+          </button>
           {href && (
             <a href={href} className="destination" aria-label={`${action}: ${title}`} target="_blank" rel="noopener noreferrer">
               {action} <ArrowUpRight aria-hidden="true" />
             </a>
           )}
-          <button type="button" className={href ? "notes-toggle" : "destination"}
-            aria-label={`${toggle}: ${title}`} aria-controls={`${id}-proof`} aria-expanded={expanded}
-            onClick={() => setExpanded(!expanded)}>
-            {toggle} <ChevronDown aria-hidden="true" />
-          </button>
         </div>
       </div>
       <div id={`${id}-proof`} className="proof" hidden={!expanded}>
-        {expanded && (
-          <>
-            <p>{notes}</p>
-            {id === "adia" ? (
-              <figure className="evidence">
-                <figcaption>Terraform plan + Checkov report</figcaption>
-                <ArrowDown aria-hidden="true" />
-                <span>Parse and match findings to source</span>
-                <ArrowDown aria-hidden="true" />
-                <span>Review evidence in the Next.js dashboard</span>
-              </figure>
-            ) : <ProjectGallery project={id} />}
-            {id === "strawhats" && strawHats.repo && (
-              <a href={strawHats.repo} target="_blank" rel="noopener noreferrer">
-                <Github aria-hidden="true" /> Deployment code <ArrowUpRight aria-hidden="true" />
-              </a>
-            )}
-          </>
-        )}
+        {expanded && <Walkthrough id={id} />}
       </div>
     </article>
   )

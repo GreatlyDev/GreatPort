@@ -1,6 +1,6 @@
 # GreatPort
 
-Great-Anthony Umukoro's DevOps and cloud engineering portfolio. The Studio design pairs a continuous, cursor-reactive Three.js star field with project screenshots, an architecture diagram, and an automatic community photo slideshow.
+Great-Anthony Umukoro's DevOps and cloud engineering portfolio. Nightfall moves from a sunset above the clouds to a moonlit contact section. Opening a project lights its constellation in the closing sky for the rest of that page view.
 
 ## Stack
 
@@ -8,7 +8,7 @@ Great-Anthony Umukoro's DevOps and cloud engineering portfolio. The Studio desig
 - React
 - TypeScript
 - Tailwind CSS
-- Three.js, Lucide icons, and self-hosted Archivo / IBM Plex Mono fonts
+- Three.js, Lucide icons, and self-hosted Archivo, IBM Plex Mono and Instrument Serif fonts
 - Node.js 24 and pnpm 11.19.0
 - Prerendered Next.js page; no separate application backend
 
@@ -36,7 +36,11 @@ The production preview runs at `http://localhost:3000`. While it is running, use
 
 The portfolio content is based on Great-Anthony's resume and selected GitHub work. Contact links include email, LinkedIn, GitHub, and resume.
 
-The homepage is in `components/portfolio/studio-portfolio.tsx`, with scoped styles in `studio.css`. Project media and photo captions are in `lib/studio-media.ts`. Project galleries support keyboard navigation and a native image-viewer dialog. Community photos pause on focus, hover, hidden tabs, and reduced-motion preferences. The decorative star canvas is viewport-sized, lazy-loaded, and disposed when leaving the page.
+Start at [app/page.tsx](app/page.tsx). [Nightfall styles](app/sky/nightfall.css) control the horizon and moonrise. The [daylight renderer](app/sky/sky-motion.ts) pauses offscreen. Reduced motion and browsers without WebGL keep a static cloud image.
+
+[Project stories](app/sky/project.tsx) pair [diagrams](app/sky/project-diagram.tsx) with evidence and source links. The EKS replay uses a recorded run, ADIA follows a sample finding, Kairos illustrates the hackathon build and Cerebro demonstrates a shared request limit locally. Project images only mount in the viewer. [Media and captions](lib/studio-media.ts) feed the [shared galleries](components/portfolio/studio-galleries.tsx).
+
+Check the homepage on a phone and desktop after a build. Retry the rollback, trace ADIA to its source, explore the Kairos graph and send three requests across the two Cerebro workers. Open a screenshot, press Escape and check that focus returns. Scroll to Contact with project panels open and closed, then repeat with reduced motion.
 
 Featured work: StrawHats MLOps, ADIA, Kairos, and Cerebro OSRS. Demo and development states are labeled explicitly. Kairos links to its public waitlist; Cerebro screenshots show an isolated local test account, not a deployed product. Private repositories are not linked.
 

@@ -16,16 +16,27 @@ function useReducedMotion() {
   return reduced
 }
 
-export function ProjectGallery({ project }: { project: keyof typeof projectMedia }) {
+type GalleryProps = {
+  project: keyof typeof projectMedia
+  trigger?: string
+  initialSlide?: number
+}
+
+export function ProjectGallery({ project, trigger, initialSlide = 0 }: GalleryProps) {
   const media = projectMedia[project]
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(initialSlide)
   const [open, setOpen] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const opener = useRef<HTMLButtonElement>(null)
   const slide = media.slides[index]
   const count = `${String(index + 1).padStart(2, "0")} / ${String(media.slides.length).padStart(2, "0")}`
   const select = (next: number) => setIndex((next + media.slides.length) % media.slides.length)
+  function showGallery() {
+    dialog.current?.showModal()
+    setOpen(true)
+  }
   const keyboard = (event: KeyboardEvent) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return
     event.preventDefault()
     select(event.key === "Home" ? 0 : event.key === "End" ? media.slides.length - 1 : index + (event.key === "ArrowRight" ? 1 : -1))
@@ -39,9 +50,15 @@ export function ProjectGallery({ project }: { project: keyof typeof projectMedia
 
   return (
     <>
+      {trigger ? (
+        <button type="button" ref={opener} className="media-open gallery-link" aria-haspopup="dialog"
+          aria-label={`${trigger}: ${media.title}`} onClick={showGallery}>
+          {trigger} <Maximize2 aria-hidden="true" />
+        </button>
+      ) : (
       <figure className="project-figure project-carousel" role="region" aria-roledescription="carousel" aria-label={`${media.title} project gallery`} tabIndex={0} onKeyDown={keyboard}>
         <div className="project-media-stage">
-          <button ref={opener} type="button" className="media-open" aria-label={`Enlarge ${media.title} image`} title="Enlarge image" onClick={() => { dialog.current?.showModal(); setOpen(true) }}>
+          <button ref={opener} type="button" className="media-open" aria-label={`Enlarge ${media.title} image`} title="Enlarge image" onClick={showGallery}>
             <img className="project-shot" src={slide.src} width={1280} height={720} alt={slide.alt} loading="lazy" decoding="async" />
             <span className="expand-mark"><Maximize2 aria-hidden="true" /></span>
           </button>
@@ -56,6 +73,7 @@ export function ProjectGallery({ project }: { project: keyof typeof projectMedia
         </figcaption>
         {media.href && <a className="media-site-link" href={media.href} target="_blank" rel="noopener noreferrer">{media.linkLabel}<ArrowUpRight aria-hidden="true" /></a>}
       </figure>
+      )}
       <dialog ref={dialog} className="project-lightbox" aria-label={`${media.title} image viewer`} onKeyDown={keyboard} onClose={() => { setOpen(false); opener.current?.focus() }} onClick={event => {
         if (event.target !== event.currentTarget) return
         const bounds = event.currentTarget.getBoundingClientRect()
@@ -84,13 +102,14 @@ export function CommunityGallery() {
   const [paused, setPaused] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
+  const [manualPlay, setManualPlay] = useState(false)
   const [visible, setVisible] = useState(false)
   const [pageVisible, setPageVisible] = useState(true)
   const reduced = useReducedMotion()
   const section = useRef<HTMLElement>(null)
   const active = communityPhotos[index]
   const select = (next: number) => setIndex((next + communityPhotos.length) % communityPhotos.length)
-  const playing = !paused && !hovered && !focused && !reduced && visible && pageVisible
+  const playing = !paused && (manualPlay || (!hovered && !focused)) && !reduced && visible && pageVisible
 
   useEffect(() => {
     const observer = new IntersectionObserver(entries => setVisible(entries[0].isIntersecting), { threshold: 0.1 })
@@ -108,13 +127,23 @@ export function CommunityGallery() {
 
   return (
     <section ref={section} id="moments" className="moments-section section-band" aria-labelledby="moments-title"
-      onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true) }} onPointerLeave={() => setHovered(false)}
-      onFocusCapture={() => setFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) }}>
+      onPointerEnter={event => {
+        if (event.pointerType !== "mouse") return
+        setHovered(true)
+        setManualPlay(false)
+      }} onPointerLeave={() => setHovered(false)}
+      onFocusCapture={() => { setFocused(true); setManualPlay(false) }}
+      onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) }}>
       <div className="wrap">
         <div className="section-heading"><div><p className="eyebrow">03 / Outside the editor</p><h2 id="moments-title">Community &amp; milestones</h2></div>
           <div className="gallery-controls">
             <button type="button" className="icon-button" aria-label="Previous photo" title="Previous photo" onClick={() => select(index - 1)}><ArrowLeft aria-hidden="true" /></button>
-            <button type="button" className="icon-button" aria-label={paused || reduced ? "Play slideshow" : "Pause slideshow"} title={reduced ? "Slideshow paused for reduced motion" : paused ? "Play slideshow" : "Pause slideshow"} disabled={reduced} aria-pressed={paused || reduced} onClick={() => setPaused(!paused)}>{paused || reduced ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}</button>
+            <button type="button" className="icon-button" aria-label={paused || reduced ? "Play slideshow" : "Pause slideshow"}
+              title={reduced ? "Slideshow paused for reduced motion" : paused ? "Play slideshow" : "Pause slideshow"}
+              disabled={reduced} aria-pressed={paused || reduced}
+              onClick={() => { setManualPlay(paused); setPaused(!paused) }}>
+              {paused || reduced ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+            </button>
             <button type="button" className="icon-button" aria-label="Next photo" title="Next photo" onClick={() => select(index + 1)}><ArrowRight aria-hidden="true" /></button>
           </div>
         </div>
