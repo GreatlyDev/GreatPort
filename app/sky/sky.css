@@ -24,8 +24,16 @@
   height: calc(100% - var(--sky-top));
   mask-image: linear-gradient(transparent, black 138px);
 }
-/* Keep the fallback measurable without showing it through the canvas fade. */
-.skyscape .cloud-scene:has(> canvas:not([hidden])) img { visibility: hidden; }
+/* Opening galleries must not stretch the sunset down behind the text. */
+.skyscape .cloud-scene img {
+  max-height: 2300px;
+  mask-image: linear-gradient(transparent, black 120px, black 83%, transparent);
+}
+/* The renderer measures this image and anchors its own horizon. */
+.skyscape .cloud-scene:has(> canvas:not([hidden])) img {
+  max-height: none;
+  visibility: hidden;
+}
 .skyscape .cloud-scene::after {
   content: "";
   position: absolute;
@@ -44,8 +52,8 @@
 }
 @media (max-width: 760px) {
   .skyscape .cloud-scene { --sky-top: 82px; }
-  .skyscape .cloud-scene img { object-fit: cover; object-position: 70% top; }
-  .skyscape .cloud-scene :is(img, canvas) { mask-image: linear-gradient(transparent, black 88px); }
+  .skyscape .cloud-scene img { max-height: 2250px; object-fit: cover; object-position: 70% top; }
+  .skyscape .cloud-scene canvas { mask-image: linear-gradient(transparent, black 88px); }
   .skyscape .cloud-scene::after {
     background:
       radial-gradient(ellipse 120% 11% at 10% 9%, #021333a6, #07153866 55%, transparent),
@@ -55,6 +63,11 @@
         #031633a3 24%, #07173180 31%, #05152f86 39%, #07153911 43%, #0b17397d 49%,
         #07142c91 56%, #09193838 60%, #071b3a7a 66%, #07173171 72%,
         transparent 78%, #05173421 83%, #04163282 89%, #06193547);
+  }
+  /* The introduction stays the same height when a project is expanded. */
+  .skyscape:has(.proof:not([hidden])) .cloud-scene::after {
+    background-image: linear-gradient(#03132d44 200px, #03132d73 325px, transparent 386px,
+      #03132d94 465px, #03132db3 580px, #03132d8c 900px, #04132b92);
   }
 }
 .skyscape .masthead { display: flex; justify-content: space-between; }
@@ -70,11 +83,9 @@
   .skyscape .actions .primary:hover,
   .skyscape .actions .primary:hover .lucide-arrow-down { transform: none; }
 }
-.skyscape h2 { font-size: 54px; font-weight: 600; }
-.skyscape h2 em { font: italic 400 1.18em/1 var(--serif); }
-.skyscape h2 span { color: var(--accent); }
+.skyscape h2 { font-size: clamp(32px, 3.35vw, 49px); font-weight: 560; line-height: 1.14; }
 .skyscape #work { padding-top: 46px; }
-.skyscape #work-title { margin-bottom: 52px; }
+.skyscape #work-title { margin-bottom: clamp(38px, 4vw, 58px); }
 .skyscape .pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -86,7 +97,6 @@
   max-width: 504px;
   scroll-margin-top: 32px;
 }
-.skyscape .pair article:first-child { margin-top: 34px; }
 .skyscape .project-intro { position: relative; }
 .skyscape .project-intro h3 {
   display: flex;
@@ -95,7 +105,7 @@
   align-items: center;
   margin: 0 0 12px;
   font-size: 32px;
-  font-weight: 620;
+  font-weight: 600;
 }
 .skyscape .project-intro h3 svg {
   width: 38px;
@@ -110,7 +120,10 @@
   font-size: 18px;
   line-height: 1.46;
   text-wrap: pretty;
-  max-width: 460px;
+  max-width: 485px;
+}
+@media (min-width: 761px) {
+  .skyscape .project-intro p { min-height: 2lh; }
 }
 .skyscape .project-actions {
   margin-top: 11px;
@@ -124,7 +137,7 @@
 .skyscape .destination { color: var(--accent); }
 .skyscape .destination::after { content: ""; position: absolute; inset: 0; }
 .skyscape .project-actions .notes-toggle { position: relative; min-width: 44px; }
-.skyscape .project-actions :is(button,a) { gap: 6px; }
+.skyscape .project-actions :is(button,a) { gap: 5px; }
 .skyscape .project-actions svg { transition: transform .25s; }
 .skyscape .project-actions [aria-expanded="true"] svg { transform: rotate(180deg); }
 .skyscape .project-actions :is(button,a):is(:hover,:focus-visible) {
@@ -148,6 +161,15 @@
 .skyscape .project-media-toolbar { flex-wrap: wrap; }
 .skyscape .proof .project-media-stage { background: #071325; }
 .skyscape .lightbox-header p { margin: 0; }
+.skyscape .lightbox-header .full-size {
+  flex-shrink: 0;
+  margin-left: auto;
+  gap: 4px;
+  color: var(--accent);
+  font-size: 14px;
+}
+.skyscape .lightbox-header .full-size:hover { text-decoration: underline; text-underline-offset: 4px; }
+.skyscape .lightbox-header .full-size svg { width: 16px; height: 16px; }
 @media (max-height: 760px) and (orientation: landscape) {
   .skyscape .project-lightbox[open] {
     display: grid;
@@ -160,7 +182,7 @@
 }
 @keyframes reveal-proof { from { opacity: 0; transform: translateY(-5px); } }
 .skyscape .passage {
-  height: clamp(120px, 11vw, 180px);
+  height: clamp(56px, 7vw, 106px);
   position: relative;
   pointer-events: none;
 }
@@ -206,7 +228,7 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-.skyscape .closing :is(.photo-counter,.photo-selectors,.gallery-aside h3) { display: none; }
+.skyscape .closing :is(.eyebrow,.photo-counter,.photo-selectors,.gallery-aside h3) { display: none; }
 .skyscape footer::before { content: none; background: none; }
 .skyscape .sign-off {
   display: flex;
@@ -232,21 +254,28 @@
   .skyscape .project-intro h3 svg { width: 32px; height: 32px; }
   .skyscape .project-intro small { font-size: 13px; }
   .skyscape .closing { padding-block: 104px 34px; }
-  .skyscape h2 { font-size: 45px; }
 }
 /* Keep contrast tied to the copy as the sunlit wisps drift past. */
-@media (min-width: 761px) and (max-width: 1070px) and (orientation: portrait) {
+@media (min-width: 761px) and (max-width: 1180px) {
   .skyscape .actions .social-links { position: relative; }
-  .skyscape #kairos .project-intro::before,
   .skyscape .actions .social-links::before {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: -36px -60px;
+    inset: -40px -78px;
+    background: radial-gradient(ellipse closest-side, #04163099 42%, transparent);
+    pointer-events: none;
+  }
+}
+@media (min-width: 761px) and (max-width: 1070px) and (orientation: portrait) {
+  .skyscape #kairos .project-intro::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -25% -18% -40% -38%;
     background: radial-gradient(ellipse closest-side, #041630a8 50%, transparent);
     pointer-events: none;
   }
-  .skyscape #kairos .project-intro::before { inset: -25% -18% -40% -38%; }
 }
 @media (max-width: 760px) {
   .skyscape .menu { margin: 0 0 0 -10px; }
@@ -274,16 +303,14 @@
     background: radial-gradient(ellipse closest-side, #03173188 34%, transparent);
     pointer-events: none;
   }
-  .skyscape h2 { font-size: 38px; }
   .skyscape #work { padding-top: 38px; }
-  .skyscape #work-title { margin-bottom: 42px; }
   .skyscape .pair, .skyscape .closing { grid-template-columns: minmax(0, 1fr); gap: 42px; }
   .skyscape .pair article { max-width: none; }
-  .skyscape .pair article:first-child { margin-top: 0; }
-  .skyscape .project-intro h3 { font-size: 25px; margin-bottom: 10px; }
+  .skyscape .project-intro h3 { font-size: 25px; margin-bottom: 8px; }
   .skyscape .project-intro p { font-size: 16px; }
-  .skyscape .project-actions { margin-top: 6px; font-size: 15px; column-gap: 24px; }
-  .skyscape .passage { height: 94px; }
+  .skyscape .project-actions { margin-top: 6px; font-size: 15px; column-gap: 12px; }
+  .skyscape .project-actions svg { width: 16px; }
+  .skyscape .passage { height: 42px; }
   .skyscape .closing { padding-block: 74px 18px; gap: 28px; }
   .skyscape .gallery-aside p { min-height: 6em; }
   .skyscape .biography p { font-size: 16px; }
@@ -294,7 +321,7 @@
   .skyscape .sign-off .icon-button { margin-left: auto; }
 }
 @media (max-width: 405px) {
-  .skyscape h2 { font-size: 33px; }
+  .skyscape .lightbox-header { gap: 8px; }
   .skyscape .hero-copy { padding-top: 24px; }
   .skyscape .location { padding-top: 174px; }
   .skyscape .project-intro h3 { flex-wrap: wrap; font-size: 23px; gap: 8px; }
@@ -303,6 +330,7 @@
 }
 @media (max-width: 355px) {
   .skyscape .project-intro small { width: 100%; }
-  .skyscape .project-actions { column-gap: 15px; font-size: 14px; }
+  .skyscape .project-actions { column-gap: 10px; font-size: 14px; }
+  .skyscape .project-actions :is(button,a) { gap: 3px; }
   .skyscape .actions { column-gap: 12px; }
 }

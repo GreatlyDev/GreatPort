@@ -61,7 +61,13 @@ export function ProjectGallery({ project }: { project: keyof typeof projectMedia
         const bounds = event.currentTarget.getBoundingClientRect()
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.current?.close()
       }}>
-        <div className="lightbox-header"><div><strong>{media.title}</strong><p>{slide.caption}</p></div><button type="button" className="icon-button" aria-label="Close image viewer" title="Close" onClick={() => dialog.current?.close()}><X aria-hidden="true" /></button></div>
+        <div className="lightbox-header">
+          <div><strong>{media.title}</strong><p>{slide.caption}</p></div>
+          <a className="full-size" href={slide.src} target="_blank" rel="noopener noreferrer" aria-label={`Full size: ${slide.caption} (opens in a new tab)`}>
+            Full size <ArrowUpRight aria-hidden="true" />
+          </a>
+          <button type="button" className="icon-button" aria-label="Close image viewer" title="Close" onClick={() => dialog.current?.close()}><X aria-hidden="true" /></button>
+        </div>
         <div className="lightbox-image-wrap">{open && <img className="lightbox-image" src={slide.src} alt={slide.alt} />}</div>
         <div className="lightbox-footer"><span>{media.status}</span><div>
           <button className="icon-button" type="button" aria-label="Previous image" title="Previous image" onClick={() => select(index - 1)}><ArrowLeft aria-hidden="true" /></button>

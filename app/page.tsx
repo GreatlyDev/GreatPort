@@ -64,7 +64,7 @@ export default function Home() {
 
         <section id="work" tabIndex={-1} aria-labelledby="work-title">
           <div className="wrap">
-            <h2 id="work-title">Selected <em>projects<span>.</span></em></h2>
+            <h2 id="work-title">Selected projects</h2>
             <div className="pair">
               <Project id="strawhats" />
               <Project id="kairos" />
@@ -79,9 +79,9 @@ export default function Home() {
 
         <section id="about" className="wrap closing" aria-labelledby="about-title">
           <div className="biography">
-            <h2 id="about-title">About <em>me<span>.</span></em></h2>
+            <h2 id="about-title">About me</h2>
             <p>I earned my {profile.education.degree} from {profile.education.school}.</p>
-            <p>I enjoy the creative side of software engineering, especially turning an idea into something people can use. What draws me to DevOps and cloud engineering is the challenge of keeping that software reliable as it grows.</p>
+            <p>I founded DevOps for the Future at Morgan State. I’m drawn to the questions that come after a deploy. Can the service handle a traffic spike? Can we roll back safely?</p>
             <div className="links">
               <a href={profile.resumeView} target="_blank" rel="noopener">Read resume <ArrowUpRight aria-hidden="true" /></a>
               <a href={profile.resumeDownload} download>Download PDF <Download aria-hidden="true" /></a>

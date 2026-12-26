@@ -13,18 +13,20 @@ const projects = {
   strawhats: {
     icon: Layers,
     title: strawHats.name,
-    description: "I deployed an ML service on AWS EKS and tested scaling and rollback.",
+    description: "I deployed an ML service on AWS EKS and verified scaling, rollback and model predictions.",
     action: "Open browser demo",
     href: projectMedia.strawhats.href,
-    notes: "On a three-person team, I tested how the service handled changes in demand and verified predictions. We removed the temporary AWS stack after testing. The demo runs in your browser.",
+    toggle: "Screenshots",
+    notes: "Our three-person team took down the temporary AWS stack after testing. The demo runs in your browser.",
   },
   kairos: {
     icon: Network,
     title: projectMedia.kairos.title,
-    description: "I integrated Gemini into a research tool that connects files in a knowledge graph.",
+    description: "I integrated Gemini into our research app. We placed second at the Morgan 2026 Hackathon.",
     action: "Visit waitlist",
     href: projectMedia.kairos.href,
-    notes: "I handled deployment and connected the frontend to Gemini. Our four-person team took second place at the Morgan 2026 Hackathon.",
+    toggle: "Screenshots",
+    notes: "Kairos connects research files in an interactive knowledge graph. I handled deployment for our four-person team.",
   },
   adia: {
     icon: FileCheck2,
@@ -32,15 +34,17 @@ const projects = {
     description: "I built a tool that flags risky Terraform changes and shows the evidence behind each finding.",
     action: "View code on GitHub",
     href: adia.repo,
-    notes: "I wrote parsers for Terraform plans and Checkov reports. They trace findings back to the source, including networking changes and public access. The dashboard uses sample records.",
+    toggle: "How it works",
+    notes: "My parsers check for changes in network rules and public access. The dashboard uses sample records.",
   },
   cerebro: {
     icon: Map,
     title: projectMedia.cerebro.title,
     description: "I'm building a quest planner that uses your Old School RuneScape account data.",
-    action: "View build screenshots",
+    action: null,
     href: null,
-    notes: "These screens show a local build with an empty test account. No live player data or AI provider is connected.",
+    toggle: "View build screenshots",
+    notes: "This local build uses an empty test account. No live player data or AI provider is connected.",
   },
 }
 
@@ -69,8 +73,7 @@ export function ViewProjects() {
 
 export function Project({ id }: { id: keyof typeof projects }) {
   const [expanded, setExpanded] = useState(false)
-  const { title, icon: Icon, description, action, href, notes } = projects[id]
-  const toggle = href ? "Notes" : action
+  const { title, icon: Icon, description, action, href, notes, toggle } = projects[id]
   return (
     <article id={id} aria-labelledby={`${id}-title`}>
       <div className="project-intro">
