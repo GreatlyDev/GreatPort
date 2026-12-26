@@ -20,6 +20,18 @@ const serif = Instrument_Serif({ weight: "400", style: "italic", subsets: ["lati
 const title = "Great-Anthony Umukoro | GreatOps Cloud"
 const shareImage = "https://www.greatops.cloud/greatops.jpg"
 
+// Seven bright points from the centered 1800 × 400 star map.
+// x, y, radius, cycle and starting offset in seconds
+const twinklingStars = [
+  [282, 211, 7, 6.4, 2.3],
+  [507, 138, 8, 7.2, 5.1],
+  [786, 172, 5, 4.9, 1.6],
+  [933, 134, 6, 5.8, 4.4],
+  [1004, 220, 8, 7.6, 0.5],
+  [1267, 234, 5, 5.3, 3.1],
+  [1478, 168, 7, 6.9, 1.2],
+]
+
 export const metadata: Metadata = {
   title,
   alternates: { canonical: "https://www.greatops.cloud/" },
@@ -103,6 +115,14 @@ export default function Home() {
       <footer id="contact" tabIndex={-1} aria-label="Contact">
         <div className="moonlight" aria-hidden="true">
           <CloudLayer night />
+          <div className="night-stars">
+            {twinklingStars.map(([x, y, radius, cycle, offset]) => (
+              <span key={x} style={{
+                marginLeft: x - 900, marginTop: y - 200, width: radius * 2,
+                animationDuration: `${cycle}s`, animationDelay: `-${offset}s`,
+              }} />
+            ))}
+          </div>
         </div>
         <div className="wrap invitation">
           <h2><a href={`mailto:${profile.email}`}>Get in touch <ArrowUpRight aria-hidden="true" /></a></h2>
