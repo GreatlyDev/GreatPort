@@ -1,9 +1,11 @@
 import * as THREE from "three"
 import { createField, type Point } from "./cloud-field"
+import { listenForSkyTap, phoneLayout } from "./phone-tap"
 
-// Draw on every animation frame during a stroke. The slower wind can share frames.
+// Draw on every animation frame during a stroke or tap. The slower wind can share frames.
 const windFrameMs = 26
 const maxFrameSeconds = .1
+const gustSeconds = 1.35
 
 const vertexShader = `
   uniform float time;
@@ -14,6 +16,9 @@ const vertexShader = `
   uniform vec2 patchSize;
   uniform float mobileDrift;
   uniform float stretch;
+  #ifdef PHONE_TAPS
+    uniform vec3 gusts[3];
+  #endif
   attribute vec2 push;
   #ifdef WISPS
     attribute vec2 center;
@@ -56,6 +61,21 @@ const vertexShader = `
                  smoothstep(0.0, 0.035, min(art.y, 1.0 - art.y));
     float light = smoothstep(0.015, 0.105, length((art - lightAt) * vec2(1.0, aspect)));
     vec2 offset = drift * strength * edge * light;
+    #ifdef PHONE_TAPS
+      // Carry a soft band of the existing sky with the wind, without opening
+      // a hole. Overlapping taps never add up to a larger displacement.
+      float breeze = 0.0;
+      for (int i = 0; i < 3; i++) {
+        float age = time - gusts[i].z;
+        if (age >= 0.0 && age < ${gustSeconds}) {
+          vec2 delta = p * size - gusts[i].xy;
+          float band = length(vec2(delta.x, delta.y + 0.18 * delta.x) / vec2(154.0, 96.0));
+          float ease = smoothstep(0.0, 0.26, age) * (1.0 - smoothstep(0.26, ${gustSeconds}, age));
+          breeze = max(breeze, (1.0 - smoothstep(0.0, 1.0, band)) * ease);
+        }
+      }
+      offset += vec2(17.0, -5.0) * breeze * edge * light;
+    #endif
     skyAt = art;
 
     sampleAt = art - offset / size * crop.xy;
@@ -166,6 +186,7 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement, n
   const mobile = image.naturalHeight > image.naturalWidth * 2
   const nightfall = image.closest(".nightfall") !== null
   const mouse = matchMedia("(any-pointer: fine)")
+  const phone = matchMedia(phoneLayout)
   const artwork = new THREE.Texture(image)
   artwork.generateMipmaps = false
   artwork.minFilter = THREE.LinearFilter
@@ -178,8 +199,10 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement, n
   const lightAt = night ? new THREE.Vector2(.756, .329)
     : mobile ? new THREE.Vector2(.691, .15) : new THREE.Vector2(.763, .16)
   const aspect = image.naturalHeight / image.naturalWidth
+  const gusts = Array.from({ length: 3 }, () => new THREE.Vector3(0, 0, -2))
   const uniforms = {
     time: { value: 0 },
+    gusts: { value: gusts },
     artwork: { value: artwork },
     lightAt: { value: lightAt },
     aspect: { value: aspect },
@@ -213,6 +236,28 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement, n
   let inRange = false
   let frame = 0
   let previous = 0
+  let stopTaps: (() => void) | undefined
+  let latestGust = 0
+
+  function tap(x: number, y: number) {
+    if (!inRange || canvas.hidden) return
+    const rect = canvas.getBoundingClientRect()
+    latestGust = (latestGust + 1) % gusts.length
+    gusts[latestGust].set(x - rect.left, y - rect.top, uniforms.time.value)
+  }
+
+  function updatePhone() {
+    stopTaps?.()
+    stopTaps = undefined
+    for (const gust of gusts) gust.z = -2
+    if (phone.matches) {
+      material.defines.PHONE_TAPS = 1
+      stopTaps = listenForSkyTap(night, tap)
+    } else {
+      delete material.defines.PHONE_TAPS
+    }
+    material.needsUpdate = true
+  }
 
   function setPointer(point: Point | null) {
     // Read layout at most once per paint, even on a high polling-rate mouse.
@@ -311,7 +356,8 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement, n
 
   function paint(now: number) {
     frame = requestAnimationFrame(paint)
-    if (previous && !(pending && horizon.image) && !field?.moving && now - previous < windFrameMs) return
+    const gustActive = stopTaps && uniforms.time.value - gusts[latestGust].z < gustSeconds
+    if (previous && !gustActive && !(pending && horizon.image) && !field?.moving && now - previous < windFrameMs) return
     const elapsed = previous ? Math.min(maxFrameSeconds, (now - previous) / 1000) : 0
     previous = now
     uniforms.time.value += elapsed
@@ -325,6 +371,7 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement, n
     previous = 0
     if (!inRange || document.hidden) {
       // A sleeping scene must not replay a stale opening when revisited.
+      for (const gust of gusts) gust.z = -2
       field?.setPointer(null)
       if (field && (field.moving || wisps.visible)) {
         const { x, y } = uniforms.size.value
@@ -340,6 +387,8 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement, n
     frame = requestAnimationFrame(paint)
   }
 
+  if (phone.matches) updatePhone()
+  phone.addEventListener("change", updatePhone)
   sizeScene()
   const observer = new ResizeObserver(sizeScene)
   observer.observe(image)
@@ -356,6 +405,8 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement, n
     proximity.takeRecords()
     proximity.disconnect()
     observer.disconnect()
+    stopTaps?.()
+    phone.removeEventListener("change", updatePhone)
     mouse.removeEventListener("change", sizeScene)
     window.removeEventListener("scroll", scroll)
     document.removeEventListener("visibilitychange", visibility)

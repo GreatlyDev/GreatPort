@@ -31,6 +31,51 @@ function feature(pixels, width) {
   return sum / count
 }
 
+test("a phone tap carries the sky locally, while a swipe still scrolls", async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH })
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+    // Mark a bank in each phone crop, well away from the sun, moon and controls.
+    for (const [art, width, height, left, top] of [
+      ["sky-mobile", 724, 2172, 338, 350],
+      ["cloud-night", 1881, 836, 1133, 555],
+    ]) {
+      const marker = await sharp({ create: { width, height, channels: 3, background: "#222" } })
+        .composite([{ input: { create: { width: 26, height: 26, channels: 3, background: "#ff00ff" } }, left, top }])
+        .png().toBuffer()
+      await page.route("**/hero/" + art + ".webp", route => route.fulfill({ contentType: "image/png", body: marker }))
+    }
+    await page.goto(url)
+    await page.waitForSelector(".clock:not(:empty)")
+    await page.evaluate(() => document.fonts.ready)
+    for (const [scene, y] of [[".cloud-scene", 465], [".night-clouds", 701]]) {
+      await page.waitForSelector(scene + " canvas:not([hidden])")
+      const clip = { x: 20, y: y - 45, width: 210, height: 90 }
+      const position = async () => feature(await sharp(await page.screenshot({ clip })).removeAlpha().raw().toBuffer(), clip.width)
+      const start = await position()
+      const scroll = await page.evaluate(() => scrollY)
+      await page.touchscreen.tap(115, y)
+      await page.waitForTimeout(280)
+      const shift = await position() - start
+      assert.ok(shift > 7 && shift < 32, `${scene} tap moved the bank ${shift}px`)
+      assert.equal(await page.evaluate(() => scrollY), scroll)
+      if (scene === ".cloud-scene") {
+        const cdp = await page.context().newCDPSession(page)
+        const finger = (type, y) => cdp.send("Input.dispatchTouchEvent", {
+          type, touchPoints: y ? [{ x: 115, y }] : [],
+        })
+        await finger("touchStart", 465)
+        for (const y of [440, 400, 350, 300]) await finger("touchMove", y)
+        await finger("touchEnd")
+        await page.waitForFunction(() => scrollY > 50, null, { timeout: 1500 })
+        await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }))
+      }
+    }
+  } finally {
+    await browser.close()
+  }
+})
+
 test("the cloud beside the sun moves without a stationary copy or a second sun", async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH })
   try {

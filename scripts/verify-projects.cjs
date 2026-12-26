@@ -28,6 +28,20 @@ test("StrawHats distinguishes the rollback story from the external demo", async 
   assert.equal(await row.locator("a.destination").innerText(), "Live demo")
 })
 
+test("only phone layouts drop the section dividers", async t => {
+  const phone = await open(t, 390, 844)
+  const desktop = await open(t, 1440, 900)
+  const borders = page => page.locator("#work article, .closing, .colophon").evaluateAll(
+    rows => rows.map(row => getComputedStyle(row).borderTopWidth),
+  )
+  assert.deepEqual(await borders(phone), Array(6).fill("0px"))
+  await phone.setViewportSize({ width: 844, height: 390 })
+  assert.deepEqual(await borders(phone), Array(6).fill("0px"))
+  assert.deepEqual(await borders(desktop), Array(6).fill("1px"))
+  await desktop.setViewportSize({ width: 390, height: 844 })
+  assert.deepEqual(await borders(desktop), Array(6).fill("1px"))
+})
+
 test("enlarged Kairos award stays inside its landscape column", async t => {
   const page = await open(t, 844, 390)
   await page.addStyleTag({ content: "#kairos h3 small { font-size: 24px !important; font-weight: 530 !important }" })
