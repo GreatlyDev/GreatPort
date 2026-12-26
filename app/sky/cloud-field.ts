@@ -28,37 +28,49 @@ export function createField(width: number, height: number, radius: number) {
   }
   let pointer: Point | null = null
   let last: Point | null = null
+  let momentum = 0
   let moving = false
 
   function setPointer(next: Point | null) {
     if (pointer?.x === next?.x && pointer?.y === next?.y) return
+    // First contact only establishes a starting point. Never draw a stroke
+    // from the last position before leaving the window or scrolling.
+    if (pointer && next) moving = true
+    else {
+      last = next
+      momentum = 0
+    }
     pointer = next
-    // Leaving ends this stroke, even if another pointer event arrives before
-    // the next paint. A settled field under the cursor still needs to unwind.
-    if (!next) last = null
-    moving = true
   }
 
   // Return true only when the renderer needs to upload new displacements.
   function step(seconds: number) {
     if (!moving || seconds <= 0) return false
-    const from = last ?? pointer
+    const from = last
     const travel = from && pointer ? Math.hypot(pointer.x - from.x, pointer.y - from.y) : 0
     const steps = Math.max(1, Math.ceil(seconds / maxStepSeconds), Math.ceil(travel / maxStepPixels))
+    const dt = seconds / steps
+    const distance = travel / steps
     for (let n = 1; n <= steps; n++) {
-      const point = from && pointer ? {
+      // Only travel applies pressure. The bank coasts home as soon as the
+      // stroke ends, even when the mouse remains over the same cloud.
+      const point = travel && from && pointer ? {
         x: from.x + (pointer.x - from.x) * n / steps,
         y: from.y + (pointer.y - from.y) * n / steps,
       } : null
-      moving = advance(clouds, point, seconds / steps, travel / steps)
+      // Build up over the first few pixels. A tiny adjustment after a pause
+      // shouldn't get a whole frame's worth of pressure from a full sweep.
+      momentum = Math.min(1, momentum * Math.exp(-8 * dt) + distance / 18)
+      moving = advance(clouds, point, dt, distance, momentum)
     }
+    if (!moving) momentum = 0
     last = pointer
     return true
   }
   return { clouds, cols, rows, stepX, stepY, setPointer, step, get moving() { return moving } }
 }
 
-export function advance(clouds: Cloud[], pointer: Point | null, dt: number, travel = 0) {
+export function advance(clouds: Cloud[], pointer: Point | null, dt: number, travel = 0, momentum = 1) {
   const home = Math.exp(-3.8 * dt)
   // The pressure front leads the visible cloud. Use travel as well as time so a
   // fast pass still parts the clouds between successive mouse events.
@@ -80,7 +92,7 @@ export function advance(clouds: Cloud[], pointer: Point | null, dt: number, trav
         const curl = .12 * sweep * (Math.sin(c.angle) < 0 ? -1 : 1)
         const nx = d > .01 ? (rx - ry * curl) / d : Math.cos(c.angle)
         const ny = d > .01 ? (ry + rx * curl) / d : Math.sin(c.angle)
-        const pressure = (1.65 + .8 * sweep) * c.reach * depth * depth
+        const pressure = momentum * (1.65 + .8 * sweep) * c.reach * depth * depth
         const push = 1 - Math.exp(-3.25 * dt - travel / c.reach)
         x = c.flowX + push * (pressure * nx - c.flowX)
         y = c.flowY + push * (pressure * ny - c.flowY)
@@ -91,9 +103,7 @@ export function advance(clouds: Cloud[], pointer: Point | null, dt: number, trav
     let dx = c.dx + (x - c.dx) * follow
     let dy = c.dy + (y - c.dy) * follow
     if (Math.abs(dx) + Math.abs(dy) < .05) dx = dy = 0
-    // A supported bank can be still but displaced. Without support, keep
-    // updating through the final zero so the wisp layer can switch off.
-    if (pointer ? Math.abs(c.dx - dx) + Math.abs(c.dy - dy) > .005 : dx !== 0 || dy !== 0) moving = true
+    if (dx !== 0 || dy !== 0) moving = true
     c.dx = dx
     c.dy = dy
   }

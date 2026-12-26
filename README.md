@@ -36,7 +36,9 @@ The production preview runs at `http://localhost:3000`. While it is running, use
 
 The portfolio content is based on Great-Anthony's resume and selected GitHub work. Contact links include email, LinkedIn, GitHub, and resume.
 
-Start at [app/page.tsx](app/page.tsx). [Nightfall styles](app/sky/nightfall.css) control the horizon and moonrise. The [daylight renderer](app/sky/sky-motion.ts) pauses offscreen. Reduced motion and browsers without WebGL keep a static cloud image.
+Start at [app/page.tsx](app/page.tsx). [Nightfall styles](app/sky/nightfall.css) control the horizon and moonrise. The sunset and contact section share a [sky renderer](app/sky/sky-motion.ts) and [cloud motion](app/sky/cloud-field.ts). Each sky pauses offscreen. Reduced motion and browsers without WebGL keep a static cloud image.
+
+Sweep the mouse across a bright cloud edge in each sky. The edge should move with the sweep and settle back under a stationary pointer. Phones keep the wind without intercepting touch scrolling. With `playwright-core` and `sharp` available, run `node scripts/verify-cloud-motion.cjs http://localhost:3000/` against the production preview to track this movement in Chromium.
 
 [Project stories](app/sky/project.tsx) pair [diagrams](app/sky/project-diagram.tsx) with evidence and source links. The EKS replay uses a recorded run, ADIA follows a sample finding, Kairos illustrates the hackathon build and Cerebro demonstrates a shared request limit locally. Project images only mount in the viewer. [Media and captions](lib/studio-media.ts) feed the [shared galleries](components/portfolio/studio-galleries.tsx).
 

@@ -7,7 +7,7 @@ const field = () => createField(1440, 820, radius).clouds
 const distance = (cloud, mouse) =>
   Math.hypot(cloud.x + cloud.dx - mouse.x, cloud.y + cloud.dy - mouse.y)
 
-test("a stationary pointer clears even an exact center and the top edge", () => {
+test("a push reaches the exact center and the top edge", () => {
   const clouds = field()
   const { x, y } = clouds[0]
   const pointer = { x, y }
@@ -51,20 +51,47 @@ test("a quick sweep leaves a clear path, then returns gradually to rest", () => 
   assert.equal(advance(clouds, null, 1 / 120), false)
 })
 
-test("a settled hover wakes on release and fully clears, including after a paused frame", () => {
+test("a parked mouse creates no opening and a completed stroke settles even without an exit", () => {
   for (const hz of [30, 60, 75, 120, 144, 240]) {
     const field = createField(1440, 820, radius)
-    field.setPointer({ x: 1265, y: 463 })
-    for (let i = 0; i < 3 * hz; i++) field.step(1 / hz)
-    assert.ok(field.clouds.some(c => Math.hypot(c.dx, c.dy) > 100))
-    assert.equal(field.step(1 / hz), false, "a resting pointer needs no buffer upload")
-    field.setPointer(null)
-    field.step(0)
-    assert.ok(field.moving, "the first frame after resuming may have no elapsed time")
-    for (let i = 0; i < 3 * hz; i++) field.step(1 / hz)
+    field.setPointer({ x: 1420, y: 463 })
+    for (let i = 0; i < hz; i++) field.step(1 / hz)
+    assert.ok(field.clouds.every(c => !c.dx && !c.dy), "arriving alone must not clear a circle")
+    for (let i = 1; i <= hz / 3; i++) {
+      field.setPointer({ x: 1420 - 900 * i / hz, y: 463 })
+      field.step(1 / hz)
+    }
+    assert.ok(field.clouds.some(c => Math.hypot(c.dx, c.dy) > 80), "stroke must move the bank")
+    for (let i = 0; i < 4 * hz; i++) field.step(1 / hz)
     assert.ok(field.clouds.every(c => !c.dx && !c.dy), `displacement remained at ${hz} Hz`)
     assert.equal(field.moving, false)
+    assert.equal(field.step(1 / hz), false, "a resting pointer needs no buffer upload")
   }
+})
+
+test("a one-pixel nudge after a pause cannot open a hole", () => {
+  for (const hz of [10, 30, 60, 120, 240]) {
+    const field = createField(1440, 820, radius)
+    field.setPointer({ x: 719, y: 410 })
+    field.setPointer({ x: 720, y: 410 })
+    for (let i = 0; i < hz; i++) {
+      field.step(1 / hz)
+      assert.ok(field.clouds.every(c => Math.hypot(c.dx, c.dy) < 6), `excessive push at ${hz} Hz`)
+    }
+  }
+})
+
+test("releasing during a paused frame still returns an active stroke to rest", () => {
+  const field = createField(1440, 820, radius)
+  field.setPointer({ x: 1100, y: 460 })
+  field.setPointer({ x: 1265, y: 463 })
+  field.step(1 / 60)
+  assert.ok(field.clouds.some(c => c.dx || c.dy))
+  field.setPointer(null)
+  field.step(0)
+  assert.ok(field.moving)
+  for (let i = 0; i < 180; i++) field.step(1 / 60)
+  assert.ok(field.clouds.every(c => !c.dx && !c.dy))
 })
 
 test("leaving and re-entering between frames never connects separate pointer paths", () => {
