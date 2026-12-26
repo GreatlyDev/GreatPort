@@ -20,6 +20,15 @@
 }
 
 /* Navigation and introduction */
+/* Show keyboard focus at the destination heading. A section outline cuts across the sky. */
+.nightfall :is(#main, #work, #contact)[tabindex="-1"]:focus { outline: none; }
+.nightfall #main:focus-visible h1,
+.nightfall #work:focus-visible #work-title,
+.nightfall #contact:focus-visible .invitation h2 {
+  width: fit-content;
+  outline: 3px solid #ff9a67;
+  outline-offset: 4px;
+}
 .nightfall .masthead { gap: clamp(28px,3vw,54px); height: 94px; }
 .nightfall .monogram { margin-right: auto; gap: 11px; font-size: 23px; font-weight: 620; letter-spacing: -.048em; }
 .nightfall .horizon-mark { width: 37px; height: 32px; color: var(--accent); }
@@ -83,7 +92,8 @@
 .nightfall h2 { font-size: clamp(40px,4.3vw,67px); line-height: 1.06; font-weight: 510; letter-spacing: -.044em; }
 .nightfall #work { padding-top: clamp(42px,5vw,76px); }
 .nightfall #work-title { margin-bottom: clamp(34px,3.5vw,56px); }
-.nightfall #work article { border-top: 1px solid var(--rail); padding-block: clamp(26px,2.6vw,42px); }
+.nightfall #work article { padding-block: clamp(26px,2.6vw,42px); }
+.nightfall #work article:first-of-type { padding-top: 8px; }
 .nightfall .project-intro {
   display: grid;
   grid-template-columns: 29fr 39fr 32fr;
@@ -154,7 +164,6 @@
 .nightfall .closing {
   z-index: 1;
   padding-block: var(--section-space);
-  border-top: 1px solid var(--rail);
 }
 .nightfall .biography { max-width: 510px; }
 .nightfall .biography p {
@@ -315,7 +324,6 @@
   display: flex;
   gap: 36px;
   align-items: center;
-  border-top: 1px solid var(--rail);
   padding-block: 26px max(32px,env(safe-area-inset-bottom));
 }
 .nightfall .signature { font-weight: 500; letter-spacing: -.02em; margin-right: auto; gap: 12px; }
@@ -483,12 +491,6 @@
 /* Keep the first project below the bright cloud bank when landscape shortens the intro. */
 @media (min-width: 761px) and (max-height: 500px) {
   .nightfall .bearing { padding-top: 180px; }
-}
-/* On phones the gaps between sections and project titles already group the content. */
-@media (pointer: coarse) and (hover: none) and (max-width: 760px),
-       (pointer: coarse) and (hover: none) and (max-width: 960px) and (max-height: 500px) {
-  .nightfall #work article, .nightfall .closing, .nightfall .colophon { border-top: 0; }
-  .nightfall #work article:first-of-type { padding-top: 8px; }
 }
 @media (prefers-contrast: more) {
   .nightfall .cloud-scene, .nightfall .moonlight { opacity: .44; }

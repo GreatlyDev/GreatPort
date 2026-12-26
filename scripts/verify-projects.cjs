@@ -28,7 +28,7 @@ test("StrawHats distinguishes the rollback story from the external demo", async 
   assert.equal(await row.locator("a.destination").innerText(), "Live demo")
 })
 
-test("only phone layouts drop the section dividers", async t => {
+test("project rows, About and the footer have no dividers at any size", async t => {
   const phone = await open(t, 390, 844)
   const desktop = await open(t, 1440, 900)
   const borders = page => page.locator("#work article, .closing, .colophon").evaluateAll(
@@ -37,9 +37,41 @@ test("only phone layouts drop the section dividers", async t => {
   assert.deepEqual(await borders(phone), Array(6).fill("0px"))
   await phone.setViewportSize({ width: 844, height: 390 })
   assert.deepEqual(await borders(phone), Array(6).fill("0px"))
-  assert.deepEqual(await borders(desktop), Array(6).fill("1px"))
+  assert.deepEqual(await borders(desktop), Array(6).fill("0px"))
   await desktop.setViewportSize({ width: 390, height: 844 })
-  assert.deepEqual(await borders(desktop), Array(6).fill("1px"))
+  assert.deepEqual(await borders(desktop), Array(6).fill("0px"))
+})
+
+test("both phone links land with Selected projects visible above StrawHats", async t => {
+  for (const link of ["a.primary", ".nav-links a[href='#work']"]) {
+    const page = await open(t, 390, 844)
+    if (link !== "a.primary") await page.locator("button.menu").tap()
+    await page.locator(link).tap()
+    await page.waitForURL("**/#work")
+    const title = page.getByRole("heading", { name: "Selected projects", exact: true })
+    const heading = await title.boundingBox()
+    const first = await page.locator("#strawhats h3").boundingBox()
+    assert.ok(heading.y >= 0 && heading.y + heading.height <= first.y && first.y < page.viewportSize().height)
+  }
+})
+
+test("keyboard jumps mark the heading without outlining the whole section", async t => {
+  for (const [width, height] of [[390, 844], [1440, 900]]) {
+    const page = await open(t, width, height)
+    for (const [link, target, title] of [
+      [".skip", "#main", "h1"],
+      ["a.primary", "#work", "#work-title"],
+      [".contact-link", "#contact", ".invitation h2"],
+    ]) {
+      await page.locator(link).press("Enter")
+      const section = page.locator(target)
+      assert.equal(await section.evaluate(el => el.matches(":focus-visible")), true, target)
+      assert.equal(await section.evaluate(el => getComputedStyle(el).outlineStyle), "none", target)
+      assert.equal(await section.locator(title).evaluate(el => getComputedStyle(el).outlineStyle), "solid", title)
+      await page.keyboard.press("Tab")
+      assert.equal(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), "solid")
+    }
+  }
 })
 
 test("enlarged Kairos award stays inside its landscape column", async t => {
