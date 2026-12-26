@@ -85,8 +85,23 @@ const fragmentShader = `
     varying vec2 sourceAt;
   #endif
 
+  float lightDistance(vec2 at) {
+    return length((at - lightAt) * vec2(1.0, aspect));
+  }
+
+  // Wind tapers over a wider area than the sun protected during a sweep.
+  vec2 windSample(vec2 at) {
+    return mix(at, sampleAt, smoothstep(0.016, 0.063, lightDistance(at)));
+  }
+
   float outsideLight(vec2 at) {
-    return smoothstep(0.016, 0.063, length((at - lightAt) * vec2(1.0, aspect)));
+    #ifdef NIGHT
+      return smoothstep(0.016, 0.063, lightDistance(at));
+    #else
+      // The sun's radius is ~0.007 artwork widths. The first cloud starts
+      // at 0.015, so even the feather must finish before that ridge.
+      return smoothstep(0.0085, 0.013, lightDistance(at));
+    #endif
   }
 
   vec3 clearSky(vec2 at) {
@@ -112,7 +127,11 @@ const fragmentShader = `
 
   void main() {
     #ifdef WISPS
-      vec3 color = texture2D(artwork, sampleAt).rgb;
+      #ifdef NIGHT
+        vec3 color = texture2D(artwork, sampleAt).rgb;
+      #else
+        vec3 color = texture2D(artwork, windSample(sourceAt)).rgb;
+      #endif
       float feather = 1.0 - smoothstep(0.42, 1.0, length(local));
       // Carry the cloud's detail, leaving the background light in place.
       #ifdef NIGHT
@@ -133,9 +152,8 @@ const fragmentShader = `
       gl_FragColor = vec4(color, opacity * outsideLight(sourceAt) * outsideLight(skyAt));
     #else
       // Reveal the horizon only where pieces of the bank actually moved.
-      float bank = outsideLight(skyAt);
-      vec3 color = texture2D(artwork, mix(skyAt, sampleAt, bank)).rgb;
-      if (opening > 0.0) color = mix(color, clearSky(skyAt), bank * smoothstep(0.0, 22.0, opening));
+      vec3 color = texture2D(artwork, windSample(skyAt)).rgb;
+      if (opening > 0.0) color = mix(color, clearSky(skyAt), outsideLight(skyAt) * smoothstep(0.0, 22.0, opening));
       gl_FragColor = vec4(color, 1.0);
     #endif
   }

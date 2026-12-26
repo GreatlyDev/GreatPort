@@ -2,6 +2,7 @@
 // preview. CHROME_PATH can point to a system Chromium with WebGL enabled.
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
+const path = require("node:path")
 const { chromium } = require("playwright-core")
 const sharp = require("sharp")
 
@@ -13,12 +14,15 @@ const scenes = [
 
 // Measure the position of a cloud feature, not just the color at the cursor.
 // Erasing it, or moving a faint copy and leaving the original behind, fails.
+function isMarker(pixels, i) {
+  // Translucent edges pick up some of the underlying light as they move.
+  return pixels[i] - pixels[i + 1] > 40 && pixels[i + 2] - pixels[i + 1] > 40
+}
+
 function feature(pixels, width) {
   let sum = 0, count = 0
   for (let i = 0; i < pixels.length; i += 3) {
-    const [r, g, b] = [pixels[i], pixels[i + 1], pixels[i + 2]]
-    // Translucent edges pick up some of the underlying light as they move.
-    if (r - g > 40 && b - g > 40) {
+    if (isMarker(pixels, i)) {
       sum += (i / 3) % width
       count++
     }
@@ -26,6 +30,46 @@ function feature(pixels, width) {
   assert.ok(count > 60, "cloud feature vanished during the stroke")
   return sum / count
 }
+
+test("the cloud beside the sun moves without a stationary copy or a second sun", async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH })
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" })
+    // Mark the innermost ridge in the actual sunset so the sun is still visible.
+    const image = await sharp(path.join(__dirname, "../public/assets/hero/sky-desktop.webp"))
+      .composite([{ input: { create: { width: 14, height: 12, channels: 3, background: "#ff00ff" } },
+        left: 798, top: 235 }]).png().toBuffer()
+    await page.route("**/hero/sky-desktop.webp", route => route.fulfill({ contentType: "image/png", body: image }))
+    await page.goto(url)
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForSelector(".cloud-scene canvas:not([hidden])", { timeout: 10000 })
+    const clip = { x: 940, y: 285, width: 492, height: 300 }
+    const sample = async () => sharp(await page.screenshot({ clip })).removeAlpha().raw().toBuffer()
+    const before = await sample()
+    const start = feature(before, clip.width)
+    await page.mouse.move(972, 438)
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    await page.mouse.move(1102, 438, { steps: 10 })
+    const after = await sample()
+    for (let i = 0; i < before.length; i += 3) {
+      if (isMarker(before, i)) assert.ok(!isMarker(after, i), "the sun mask pinned part of the cloud")
+    }
+    assert.ok(feature(after, clip.width) > start + 45, "the ridge should travel with the sweep")
+    // The solar disk is the only near-white region in this crop.
+    const disk = pixels => {
+      const positions = []
+      for (let i = 0; i < pixels.length; i += 3) {
+        if (pixels[i] > 205 && pixels[i + 1] > 196 && pixels[i + 2] > 175) positions.push(i)
+      }
+      return positions
+    }
+    const sun = disk(before)
+    assert.ok(sun.length > 150, "missing sun")
+    assert.deepEqual(disk(after), sun, "the sweep moved or copied the sun")
+  } finally {
+    await browser.close()
+  }
+})
 
 for (const { name, selector, art, width, height, x, y } of scenes) {
   test(`${name} drifts and transports cloud detail, then settles under a resting mouse`, async () => {
