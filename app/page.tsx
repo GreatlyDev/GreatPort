@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
-import { Archivo, IBM_Plex_Mono, Instrument_Serif } from "next/font/google"
+import { IBM_Plex_Mono, Instrument_Serif } from "next/font/google"
+import { archivo, HorizonMark } from "./brand"
 import { ArrowUp, ArrowUpRight, ArrowDownRight, Download, Github, Linkedin, MapPin } from "lucide-react"
 import { CommunityGallery } from "@/components/portfolio/studio-galleries"
 import { portfolioData as profile } from "@/lib/portfolio-data"
@@ -14,13 +15,21 @@ import "./sky/sky.css"
 import "./sky/nightfall.css"
 import "./sky/sky-framing.css"
 
-const archivo = Archivo({ subsets: ["latin"], display: "swap", variable: "--orbit-sans" })
 const mono = IBM_Plex_Mono({ weight: ["400", "500"], subsets: ["latin"], variable: "--orbit-mono" })
 const serif = Instrument_Serif({ weight: "400", style: "italic", subsets: ["latin"], variable: "--cloud-serif" })
 
+const title = "Great-Anthony Umukoro | GreatOps Cloud"
+const shareImage = "https://www.greatops.cloud/greatops.jpg"
+
 export const metadata: Metadata = {
-  title: "Great-Anthony Umukoro | GreatOps Cloud",
+  title,
   alternates: { canonical: "https://www.greatops.cloud/" },
+  openGraph: {
+    title,
+    url: "https://www.greatops.cloud/",
+    images: [{ url: shareImage, width: 1200, height: 630, alt: "Great-Anthony Umukoro, DevOps and Cloud Engineer" }],
+  },
+  twitter: { card: "summary_large_image", title, images: [shareImage] },
 }
 
 function SocialLinks() {
@@ -33,16 +42,6 @@ function SocialLinks() {
         <Linkedin aria-hidden="true" /> LinkedIn
       </a>
     </div>
-  )
-}
-
-function HorizonMark() {
-  return (
-    <svg className="horizon-mark" viewBox="0 0 42 32" fill="none" aria-hidden="true">
-      <path d="M6.75 17.5a14.25 14.25 0 0 1 28.5 0" stroke="currentColor" strokeWidth="2.3" />
-      <path d="M1.5 18h39M6 23.2h30M13 28.3h16" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="21" cy="14" r="4.3" fill="currentColor" />
-    </svg>
   )
 }
 

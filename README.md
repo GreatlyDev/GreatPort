@@ -42,11 +42,15 @@ Start at [app/page.tsx](app/page.tsx). [Nightfall styles](app/sky/nightfall.css)
 
 Check the homepage on a phone and desktop after a build. Retry the rollback, trace ADIA to its source, explore the Kairos graph and send three requests across the two Cerebro workers. Open a screenshot, press Escape and check that focus returns. Scroll to Contact with project panels open and closed, then repeat with reduced motion.
 
-Featured work: StrawHats MLOps, ADIA, Kairos, and Cerebro OSRS. Demo and development states are labeled explicitly. Kairos links to its public waitlist; Cerebro screenshots show an isolated local test account, not a deployed product. Private repositories are not linked.
+At 390×844 and 844×390, open Kairos from View projects. Check that Send one event comes into view and that opening an already visible walkthrough leaves the page in place. In About, advance one photo and press Play once. With reduced motion enabled, the photos should only change manually.
+
+Featured work includes StrawHats MLOps, ADIA, Kairos, and Cerebro OSRS. The Kairos row links to the team write-up. The walkthrough includes the waitlist and award photo. Cerebro screenshots show an isolated local test account. Private repositories are not linked.
 
 View Resume opens `/resume`, a responsive HTML reader using the supplied resume's content. Download Resume uses `/resume/download`, which serves the unchanged PDF with an attachment response header. The original PDF is still available at `/assets/Great-Anthony_Umukoro_Resume.pdf` for preview and existing links. Mobile browsers control their own saving interface.
 
 When updating the resume, replace `public/assets/Great-Anthony_Umukoro_Resume.pdf` and update `lib/portfolio-data.ts` and the resume-specific project highlights in `app/resume/page.tsx`. AWS and Terraform certifications are explicitly in progress. Web contact details remain email, LinkedIn, and GitHub.
+
+The [shared horizon mark](app/brand.tsx) appears on the homepage, résumé and [404 page](app/not-found.tsx). The homepage metadata uses [a static preview](public/greatops.jpg) so shared links show the signature and sunset.
 
 Run `pnpm test:resume-http` against a running preview to verify the reader, attachment headers, HEAD support, and unchanged PDF bytes. An alternative base URL can be supplied with `pnpm test:resume-http https://www.greatops.cloud`.
 

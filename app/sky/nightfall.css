@@ -104,6 +104,7 @@
 .nightfall .project-intro h3 small { grid-column: 2; letter-spacing: 0; margin: 0; font: 430 13px/1.5 var(--orbit-sans); }
 .nightfall .project-intro p {
   min-height: 0;
+  text-wrap: pretty;
   max-width: 45ch;
   color: var(--body);
   font-size: clamp(16px,1.2vw,18px);
@@ -181,8 +182,19 @@
   line-height: 1.5;
 }
 .nightfall .closing .gallery-controls { gap: 4px; }
-.nightfall .closing .icon-button { background: none; border-color: var(--rail); }
+.nightfall .closing .icon-button { background: none; border-color: #c6dcf680; }
 .nightfall .closing .icon-button:hover:not(:disabled) { background: white; color: #081a36; }
+
+/* The award photograph is a 3:4 portrait. Leave room for the full-size and navigation controls. */
+.nightfall .project-lightbox {
+  background: #081b36;
+  color: white;
+  border-color: var(--rail);
+}
+.nightfall .project-lightbox:has(.lightbox-image[src$="morganhacks-runner-up.jpg"]) {
+  width: max(440px, 51dvh);
+}
+.nightfall .lightbox-image { background: #041329; }
 
 /* The sky overlaps About. The mask stays still as the moon rises behind it,
    so scrolling back up or jumping to Contact never exposes the image edge. */
@@ -354,7 +366,7 @@
   .nightfall .horizon-mark { width: 31px; height: 27px; }
   .nightfall .masthead nav { order: 3; }
   .nightfall .masthead .menu { margin: 0 -10px 0 0; }
-  .nightfall .masthead .nav-links { background: #081b36f7; }
+  .nightfall .masthead .nav-links { background: #081b36; }
   .nightfall .contact-link { font-size: 14px; padding: 0 14px; }
   .nightfall .contact-link svg { display: none; }
   .nightfall .panorama { min-height: 0; }
@@ -391,7 +403,7 @@
   .nightfall .project-intro h3 { display: flex; gap: 6px 12px; flex-wrap: wrap; font-size: clamp(24px,6vw,31px); }
   .nightfall .project-intro h3 svg { width: 33px; height: 30px; }
   .nightfall .project-intro h3 small { margin: 0; font-size: 12px; }
-  .nightfall #kairos .project-intro h3 small { font-size: clamp(11px,3.1vw,13px); }
+  .nightfall #kairos .project-intro h3 small { font-size: 14px; color: var(--body); }
   .nightfall .project-intro p { margin: 12px 0 6px; font-size: 16px; line-height: 1.48; }
   .nightfall .project-actions { column-gap: 20px; }
   .nightfall .closing { display: flex; flex-direction: column; align-items: stretch; gap: 26px; }
@@ -436,6 +448,18 @@
   .nightfall .night-chart { top: -7%; height: 16%; }
   .nightfall .night-chart svg { width: 35px; }
   .nightfall .invitation { padding-block: 64px 48px; }
+}
+@media (min-width: 560px) and (max-height: 500px) {
+  .nightfall .masthead { height: 62px; }
+  .nightfall .panorama { min-height: 0; }
+  .nightfall .hero-copy { padding-block: 12px 26px; }
+  .nightfall .byline { margin-bottom: 12px; }
+  .nightfall h1 { font-size: clamp(44px, 13svh, 62px); }
+  .nightfall .actions { margin-top: 16px; }
+}
+/* Keep the first project below the bright cloud bank when landscape shortens the intro. */
+@media (min-width: 761px) and (max-height: 500px) {
+  .nightfall .bearing { padding-top: 180px; }
 }
 @media (prefers-contrast: more) {
   .nightfall .cloud-scene, .nightfall .moonlight { opacity: .44; }

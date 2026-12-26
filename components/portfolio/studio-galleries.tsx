@@ -29,6 +29,7 @@ export function ProjectGallery({ project, trigger, initialSlide = 0 }: GalleryPr
   const dialog = useRef<HTMLDialogElement>(null)
   const opener = useRef<HTMLButtonElement>(null)
   const slide = media.slides[index]
+  const detail = "detail" in slide ? slide.detail : media.status
   const count = `${String(index + 1).padStart(2, "0")} / ${String(media.slides.length).padStart(2, "0")}`
   const select = (next: number) => setIndex((next + media.slides.length) % media.slides.length)
   function showGallery() {
@@ -64,7 +65,7 @@ export function ProjectGallery({ project, trigger, initialSlide = 0 }: GalleryPr
           </button>
         </div>
         <figcaption className="project-media-toolbar">
-          <div className="media-caption"><strong>{slide.caption}</strong><span>{media.status}</span></div>
+          <div className="media-caption"><strong>{slide.caption}</strong><span>{detail}</span></div>
           <div className="media-controls">
             <span className="slide-count" aria-live="polite" aria-label={`${media.title} image ${index + 1} of ${media.slides.length}`}>{count}</span>
             <button className="icon-button" type="button" aria-label={`Previous ${media.title} image`} title="Previous image" onClick={() => select(index - 1)}><ArrowLeft aria-hidden="true" /></button>
@@ -87,7 +88,7 @@ export function ProjectGallery({ project, trigger, initialSlide = 0 }: GalleryPr
           <button type="button" className="icon-button" aria-label="Close image viewer" title="Close" onClick={() => dialog.current?.close()}><X aria-hidden="true" /></button>
         </div>
         <div className="lightbox-image-wrap">{open && <img className="lightbox-image" src={slide.src} alt={slide.alt} />}</div>
-        <div className="lightbox-footer"><span>{media.status}</span><div>
+        <div className="lightbox-footer"><span>{detail}</span><div>
           <button className="icon-button" type="button" aria-label="Previous image" title="Previous image" onClick={() => select(index - 1)}><ArrowLeft aria-hidden="true" /></button>
           <span className="lightbox-count" aria-live="polite">{count}</span>
           <button className="icon-button" type="button" aria-label="Next image" title="Next image" onClick={() => select(index + 1)}><ArrowRight aria-hidden="true" /></button>
@@ -108,8 +109,13 @@ export function CommunityGallery() {
   const reduced = useReducedMotion()
   const section = useRef<HTMLElement>(null)
   const active = communityPhotos[index]
-  const select = (next: number) => setIndex((next + communityPhotos.length) % communityPhotos.length)
+  const select = (next: number) => {
+    setPaused(true)
+    setManualPlay(false)
+    setIndex((next + communityPhotos.length) % communityPhotos.length)
+  }
   const playing = !paused && (manualPlay || (!hovered && !focused)) && !reduced && visible && pageVisible
+  const playbackLabel = reduced ? "Slideshow paused for reduced motion" : paused ? "Play slideshow" : "Pause slideshow"
 
   useEffect(() => {
     const observer = new IntersectionObserver(entries => setVisible(entries[0].isIntersecting), { threshold: 0.1 })
@@ -138,9 +144,7 @@ export function CommunityGallery() {
         <div className="section-heading"><div><p className="eyebrow">03 / Outside the editor</p><h2 id="moments-title">Community &amp; milestones</h2></div>
           <div className="gallery-controls">
             <button type="button" className="icon-button" aria-label="Previous photo" title="Previous photo" onClick={() => select(index - 1)}><ArrowLeft aria-hidden="true" /></button>
-            <button type="button" className="icon-button" aria-label={paused || reduced ? "Play slideshow" : "Pause slideshow"}
-              title={reduced ? "Slideshow paused for reduced motion" : paused ? "Play slideshow" : "Pause slideshow"}
-              disabled={reduced} aria-pressed={paused || reduced}
+            <button type="button" className="icon-button" aria-label={playbackLabel} title={playbackLabel} disabled={reduced}
               onClick={() => { setManualPlay(paused); setPaused(!paused) }}>
               {paused || reduced ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
             </button>

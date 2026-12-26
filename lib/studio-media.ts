@@ -8,11 +8,11 @@ export const projectMedia = {
     ],
   },
   kairos: {
-    title: "Kairos", status: "Live landing page + team milestone",
+    title: "Kairos", status: "Research platform waitlist",
     href: "https://askkairos.ai", linkLabel: "Visit askkairos.ai",
     slides: [
       { src: "/assets/projects/kairos-landing.webp", caption: "Kairos landing page", alt: "The askkairos.ai landing page and waitlist" },
-      { src: "/assets/hero/morganhacks-runner-up.jpg", caption: "Morgan 2026 Hackathon / First runner-up", alt: "Great-Anthony and the Kairos team holding the second-place hackathon award" },
+      { src: "/assets/hero/morganhacks-runner-up.jpg", caption: "2nd place · MorganHacks 2026", detail: "Best Use of Gemini API", alt: "Great-Anthony and the Kairos team holding the second-place hackathon award" },
     ],
   },
   cerebro: {
@@ -26,7 +26,7 @@ export const projectMedia = {
 } as const
 
 export const communityPhotos = [
-  { src: "/assets/hero/morganhacks-runner-up.jpg", title: "Building with a team.", caption: "Morgan 2026 Hackathon, first runner-up with Kairos.", alt: "Great-Anthony and the Kairos team holding their second-place award" },
+  { src: "/assets/hero/morganhacks-runner-up.jpg", title: "Building with a team.", caption: "Our Kairos team took 2nd place at MorganHacks 2026.", alt: "Great-Anthony and the Kairos team holding their second-place award" },
   { src: "/assets/hero/sacs-membership.jpg", title: "A place in the community.", caption: "Membership recognition from SACS (Society for the Advancement of Computer Science).", alt: "Great-Anthony receiving recognition from SACS (Society for the Advancement of Computer Science)" },
   { src: "/assets/hero/sacs-recognition.jpg", title: "Growing together.", caption: "Community recognition with SACS (Society for the Advancement of Computer Science) at Morgan State.", alt: "Group recognition with SACS (Society for the Advancement of Computer Science)" },
   { src: "/assets/hero/profile.jpg", title: "Great-Anthony Umukoro.", caption: "DevOps & cloud engineering. B.S. in Computer Science, Morgan State University.", alt: "Great-Anthony Umukoro in a gray suit" },

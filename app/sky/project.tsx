@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type MouseEvent } from "react"
+import { useLayoutEffect, useRef, useState, type MouseEvent } from "react"
 import { ArrowDown, ArrowUpRight, ChevronDown, RotateCcw } from "lucide-react"
 import { ProjectGallery } from "@/components/portfolio/studio-galleries"
 import { portfolioData } from "@/lib/portfolio-data"
@@ -14,7 +14,7 @@ const strawHats = portfolioData.projects.find(p => p.name === projectMedia.straw
 const projects = {
   strawhats: {
     title: strawHats.name,
-    description: "I deployed Iris on AWS EKS. A rollback returned HTTP 503, but both pods stayed ready through the retry.",
+    description: "I deployed Iris on AWS EKS and recovered from a failed rollback while both pods stayed ready.",
     action: "Try demo",
     href: projectMedia.strawhats.href,
     toggle: "Replay the 503",
@@ -45,12 +45,11 @@ const projects = {
   },
   kairos: {
     title: projectMedia.kairos.title,
-    description: "Two sockets opened for one stream in our 1,000-node research graph. I integrated Gemini and deployed the app.",
-    action: "Waitlist",
-    href: projectMedia.kairos.href,
-    toggle: "Trace the duplicate",
-    source: ["https://devpost.com/software/kairos-kos", "Team write-up"],
-    gallery: "Award & site",
+    description: "I integrated Gemini into our 1,000-node research graph and deployed the app. We won Best Use of Gemini API.",
+    action: "Team write-up",
+    href: "https://devpost.com/software/kairos-kos",
+    toggle: "Trace duplicate events",
+    gallery: "View award & screenshots",
   },
   cerebro: {
     title: projectMedia.cerebro.title,
@@ -212,8 +211,7 @@ function ResearchDemo() {
         </div>
       </div>
       <div className="sources">
-        <p>Our four-person team also won Best Use of Gemini API at MorganHacks 2026.</p>
-        <a href={projects.kairos.source[0]} target="_blank" rel="noopener noreferrer">{projects.kairos.source[1]} <ArrowUpRight aria-hidden /></a>
+        <a href={projectMedia.kairos.href} target="_blank" rel="noopener noreferrer">Join waitlist <ArrowUpRight aria-hidden /></a>
         <ProjectGallery project="kairos" trigger={projects.kairos.gallery} initialSlide={1} />
       </div>
     </section>
@@ -290,11 +288,30 @@ export function ViewProjects() {
 }
 
 export function Project({ id }: { id: ProjectId }) {
+  const article = useRef<HTMLElement>(null)
   const [expanded, setExpanded] = useState(false)
   const [seen, setSeen] = useState(false)
   const { title, description, action, href, toggle } = projects[id]
+
+  useLayoutEffect(() => {
+    const row = article.current
+    if (!expanded || !row) return
+
+    // Leave the reader in place if the interactive part already fits.
+    const controls = row.querySelector(".support")
+    const toggle = row.querySelector(".notes-toggle")
+    if (!controls || !toggle || controls.getBoundingClientRect().bottom <= window.innerHeight - 8) return
+
+    // Reveal the whole story when possible. On short screens keep Close story in reach.
+    const overflow = row.getBoundingClientRect().bottom - window.innerHeight
+    const distance = Math.min(overflow, toggle.getBoundingClientRect().top - 16)
+    if (distance > 0) {
+      window.scrollBy({ top: distance, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })
+    }
+  }, [expanded])
+
   return (
-    <article id={id} data-seen={seen || undefined} aria-labelledby={`${id}-title`}>
+    <article ref={article} id={id} data-seen={seen || undefined} aria-labelledby={`${id}-title`}>
       <div className="project-intro">
         <h3 id={`${id}-title`}>
           <ProjectMark id={id} /><span>{title}</span>

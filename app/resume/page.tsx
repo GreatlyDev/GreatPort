@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
-import { ArrowLeft, Download, FileText, Github, Linkedin, Mail } from "lucide-react"
+import { Download, FileText, Github, Linkedin, Mail } from "lucide-react"
+import { archivo, HorizonMark } from "../brand"
 import { portfolioData } from "@/lib/portfolio-data"
 import styles from "./resume.module.css"
 
@@ -11,16 +12,6 @@ export const metadata: Metadata = {
 // These highlights follow the supplied PDF; the portfolio has fuller project descriptions.
 const projects = [
   {
-    name: "Kairos",
-    title: "Kairos - AI Research Platform",
-    tech: "Deployment & Frontend AI Integration",
-    repo: null,
-    bullets: [
-      "Handled deployment and integrated AI into the frontend of a Gemini-powered research platform with an interactive knowledge graph.",
-      "Earned 2nd Place (First Runner-Up) at Morgan's 2026 Hackathon as part of a four-person team.",
-    ],
-  },
-  {
     name: "StrawHats MLOps",
     title: "StrawHats MLOps",
     tech: "Deployment & Integration Contributor | 3-person course team",
@@ -28,6 +19,16 @@ const projects = [
     bullets: [
       "Deployed a containerized ML service to AWS EKS with CloudFormation/ECR; verified scaling, rollback and inference, then removed the temporary stack.",
       "Implemented Kubernetes readiness and rollback logic, Prometheus/Grafana monitoring, and GitHub Actions release gates with verified container image digests.",
+    ],
+  },
+  {
+    name: "Kairos",
+    title: "Kairos - AI Research Platform",
+    tech: "Deployment & Frontend AI Integration",
+    repo: null,
+    bullets: [
+      "Handled deployment and integrated AI into the frontend of a Gemini-powered research platform with an interactive knowledge graph.",
+      "Our four-person team took 2nd place at MorganHacks 2026.",
     ],
   },
   {
@@ -62,12 +63,11 @@ const skills = [
 
 export default function ResumePage() {
   return (
-    <main className={styles.reader}>
+    <main className={`${styles.reader} ${archivo.className}`}>
       <nav className={styles.toolbar} aria-label="Resume actions">
         <div className={styles.toolbarInner}>
-          <a href="/" className={styles.backLink}>
-            <ArrowLeft size={18} aria-hidden="true" />
-            Portfolio
+          <a href="/" className={styles.backLink} aria-label="GreatOps portfolio home">
+            <HorizonMark />GreatOps
           </a>
           <div className={styles.actions}>
             <a href={portfolioData.resume} target="_blank" rel="noopener noreferrer" className={styles.pdfLink} aria-label="View original resume PDF" title="View original resume PDF">
@@ -93,10 +93,28 @@ export default function ResumePage() {
           </div>
         </header>
 
+        <section className={styles.section} aria-labelledby="resume-projects">
+          <h2 id="resume-projects">Selected projects</h2>
+          <div className={styles.entries}>
+            {projects.map((project) => {
+              const repo = project.repo
+              return (
+                <div key={project.name} className={styles.entry}>
+                  <h3>{project.title}</h3>
+                  <p className={styles.detail}>{project.tech}</p>
+                  <ul className={styles.list}>{project.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>
+                  {repo && <a href={repo} target="_blank" rel="noopener noreferrer" className={styles.codeLink}><Github size={16} aria-hidden="true" />{project.name} on GitHub</a>}
+                </div>
+              )
+            })}
+          </div>
+        </section>
+
         <section className={styles.section} aria-labelledby="resume-education">
           <h2 id="resume-education">Education</h2>
           <h3>{portfolioData.education.school}</h3>
           <p>{portfolioData.education.degree}</p>
+          <p className={styles.dates}>{portfolioData.education.graduation}</p>
           <p>GPA: 3.3 | Dean&apos;s List</p>
           <p>M.S. in Advanced Computing</p>
           <p className={styles.dates}>Spring 2027 start | Expected May 2028</p>
@@ -119,23 +137,6 @@ export default function ResumePage() {
               </div>
             ))}
           </dl>
-        </section>
-
-        <section className={styles.section} aria-labelledby="resume-projects">
-          <h2 id="resume-projects">Selected projects</h2>
-          <div className={styles.entries}>
-            {projects.map((project) => {
-              const repo = project.repo
-              return (
-                <div key={project.name} className={styles.entry}>
-                  <h3>{project.title}</h3>
-                  <p className={styles.detail}>{project.tech}</p>
-                  <ul className={styles.list}>{project.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>
-                  {repo && <a href={repo} target="_blank" rel="noopener noreferrer" className={styles.codeLink}><Github size={16} aria-hidden="true" />{project.name} on GitHub</a>}
-                </div>
-              )
-            })}
-          </div>
         </section>
 
         <section className={styles.section} aria-labelledby="resume-experience">
