@@ -20,6 +20,12 @@ export function CloudLayer() {
       surface.hidden = true
     }
 
+    function contextLost(event: Event) {
+      // Opt in to restoration before disposing Three's own listeners.
+      event.preventDefault()
+      stop()
+    }
+
     async function start() {
       stop()
       if (!motion.matches || !img.naturalWidth) return
@@ -36,13 +42,13 @@ export function CloudLayer() {
 
     img.addEventListener("load", start)
     motion.addEventListener("change", start)
-    surface.addEventListener("webglcontextlost", stop)
+    surface.addEventListener("webglcontextlost", contextLost)
     surface.addEventListener("webglcontextrestored", start)
     if (img.complete) void start()
     return () => {
       img.removeEventListener("load", start)
       motion.removeEventListener("change", start)
-      surface.removeEventListener("webglcontextlost", stop)
+      surface.removeEventListener("webglcontextlost", contextLost)
       surface.removeEventListener("webglcontextrestored", start)
       stop()
     }

@@ -1,5 +1,10 @@
 import * as THREE from "three"
-import { advance, createField, type Point } from "./cloud-field"
+import { createField, type Point } from "./cloud-field"
+
+// Full display cadence while the mouse is parting the bank. Slow wind can
+// share frames (30 fps at 60/120 Hz, 36 at 144 Hz) without running a timer.
+const windFrameMs = 26
+const maxFrameSeconds = .1
 
 // The wind shifts texture coordinates, not the camera. Nearby banks travel
 // farther than the high wisps. The sun and the edges stay anchored.
@@ -52,14 +57,19 @@ const vertexShader = `
     skyAt = art;
 
     sampleAt = art - offset / size * vec2(crop.x, 1.0);
-    opening = length(push);
+    // Limit the flight of a wisp on fast sweeps. The layer beneath it moves
+    // more slowly, keeping depth and cloud texture in the opening.
+    vec2 displacement = push * 0.82 * inversesqrt(1.0 + dot(push, push) / (170.0 * 170.0));
+    opening = length(displacement);
     #ifdef WISPS
       sourceAt = art;
-      vec2 tangent = vec2(-push.y, push.x) / max(opening, 0.01);
+      vec2 tangent = vec2(-displacement.y, displacement.x) / max(opening, 0.01);
       vec2 spread = tangent * dot(local * patchSize, tangent) * min(0.54, opening / (3.5 * patchSize.x));
-      vec2 shift = (push + spread) / size;
+      vec2 shift = (displacement + spread) / size;
       p += shift;
       skyAt += shift * vec2(crop.x, 1.0);
+    #else
+      sampleAt -= displacement * 0.12 * light * edge / size * vec2(crop.x, 1.0);
     #endif
     gl_Position = vec4(p.x * 2.0 - 1.0, 1.0 - p.y * 2.0, 0.0, 1.0);
   }
@@ -83,20 +93,25 @@ const fragmentShader = `
   }
 
   void main() {
-    vec3 color = texture2D(artwork, sampleAt).rgb;
     #ifdef WISPS
-      float feather = 1.0 - smoothstep(0.42, 1.0, length(local));
+      vec3 color = texture2D(artwork, sampleAt).rgb;
+      float feather = 1.0 - smoothstep(0.28, 1.0, length(local));
       // Do not carry the entire orange sky with a passing cloud.
       vec2 at = (sourceAt - sun) * vec2(1.0, 3.4) + vec2(0.764, 0.574);
       float detail = smoothstep(0.06, 0.28, distance(color, texture2D(horizon, at).rgb));
-      float opacity = feather * smoothstep(0.0, 8.0, opening) * max(detail, smoothstep(0.15, 0.22, sourceAt.y));
+      float opacity = feather * smoothstep(0.0, 20.0, opening) * max(detail, smoothstep(0.15, 0.22, sourceAt.y));
       gl_FragColor = vec4(color, opacity * outsideSun(sourceAt) * outsideSun(skyAt));
     #else
+      // Anchor the disk per pixel. Interpolating only the mesh vertices
+      // lets the sun wobble slightly when the cursor crosses the horizon.
+      float bank = outsideSun(skyAt);
+      vec3 color = texture2D(artwork, mix(skyAt, sampleAt, bank)).rgb;
       if (opening > 0.0) {
         vec2 at = (skyAt - sun) * vec2(1.0, 3.4) + vec2(0.764, 0.574);
         vec3 clear = texture2D(horizon, at).rgb;
         clear = mix(clear, vec3(0.025, 0.14, 0.28), smoothstep(0.22, 0.38, skyAt.y));
-        color = mix(color, clear, outsideSun(skyAt) * smoothstep(0.0, 22.0, opening));
+        float clearing = mix(0.80, 0.36, smoothstep(0.14, 0.24, skyAt.y));
+        color = mix(color, clear, clearing * bank * smoothstep(0.0, 66.0, opening));
       }
       gl_FragColor = vec4(color, 1.0);
     #endif
@@ -144,21 +159,19 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   let shifts: THREE.InstancedBufferAttribute
   let field: ReturnType<typeof createField> | undefined
   let push: THREE.BufferAttribute
-  let pointer: Point | null = null
-  let last: Point | null = null
-  let moving = false
+  let pending: Point | null = null
   let inRange = false
   let frame = 0
   let previous = 0
 
   function release() {
-    pointer = null
+    pending = null
+    field?.setPointer(null)
   }
   function move(event: PointerEvent) {
-    if (event.pointerType !== "mouse" || !field || !horizon.image) return
-    const rect = canvas.getBoundingClientRect()
-    if (event.clientY < rect.top || event.clientY > rect.bottom) return release()
-    pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top }
+    if (event.pointerType !== "mouse" || !field) return
+    // Read layout at most once per paint, even on a high polling-rate mouse.
+    pending = { x: event.clientX, y: event.clientY }
   }
 
   const clearSky = new Image()
@@ -172,7 +185,10 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement) {
     if (!width || !height) return
     const scale = Math.min(devicePixelRatio, mobile ? 1.6 : 1.25,
       Math.sqrt((mobile ? 1900000 : 3400000) / (width * height)), 4096 / height, 4096 / width)
-    renderer.setSize(Math.round(width * scale), Math.round(height * scale), false)
+    const w = Math.round(width * scale), h = Math.round(height * scale)
+    if (uniforms.size.value.x === width && uniforms.size.value.y === height &&
+        w === canvas.width && h === canvas.height && mouse.matches === !!field) return
+    renderer.setSize(w, h, false)
     uniforms.size.value.set(width, height)
     const baseHeight = Math.min(height, mobile ? 2320 : 2300)
     uniforms.stretch.value = height / baseHeight
@@ -187,8 +203,7 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement) {
     const radius = Math.min(181, Math.max(112, width * .119))
     field = mouse.matches ? createField(width, height, radius) : undefined
     if (field && !clearSky.src) clearSky.src = "/assets/hero/cloud-horizon.webp"
-    pointer = last = null
-    moving = false
+    pending = null
     const cols = field?.cols ?? 32
     const rows = field?.rows ?? 128
     mesh.geometry.dispose()
@@ -210,21 +225,20 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement) {
       wisps.geometry.setAttribute("center", centers)
       wisps.geometry.setAttribute("push", shifts)
     }
+    // Resizing clears the drawing buffer. Repaint before the browser presents it.
+    if (inRange && !document.hidden) renderer.render(scene, camera)
   }
 
   function partClouds(elapsed: number) {
-    if (!field || (!moving && !pointer)) return
-    const from = last ?? pointer
-    const travel = from && pointer ? Math.hypot(pointer.x - from.x, pointer.y - from.y) : 0
-    const steps = Math.max(1, Math.ceil(elapsed * 90), Math.ceil(travel / 18))
-    for (let n = 1; n <= steps; n++) {
-      const point = from && pointer ? {
-        x: from.x + (pointer.x - from.x) * n / steps,
-        y: from.y + (pointer.y - from.y) * n / steps,
-      } : null
-      moving = advance(field.clouds, point, elapsed / steps, travel / steps)
+    if (!field) return
+    // Keep the first position while the clear-sky texture is still loading.
+    if (pending && horizon.image) {
+      const rect = canvas.getBoundingClientRect()
+      const x = pending.x - rect.left, y = pending.y - rect.top
+      pending = null
+      field.setPointer(x < 0 || x > rect.width || y < 0 || y > rect.height ? null : { x, y })
     }
-    last = pointer
+    if (!field.step(elapsed)) return
     let count = 0
     for (let i = 0; i < field.clouds.length; i++) {
       const { x, y, dx, dy } = field.clouds[i]
@@ -241,8 +255,8 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement) {
 
   function paint(now: number) {
     frame = requestAnimationFrame(paint)
-    if (now - previous < (pointer || moving ? 14 : 31)) return
-    const elapsed = previous ? Math.min(.1, (now - previous) / 1000) : 0
+    if (previous && !(pending && horizon.image) && !field?.moving && now - previous < windFrameMs) return
+    const elapsed = previous ? Math.min(maxFrameSeconds, (now - previous) / 1000) : 0
     previous = now
     uniforms.time.value += elapsed
     partClouds(elapsed)
@@ -254,7 +268,7 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement) {
     cancelAnimationFrame(frame)
     window.removeEventListener("pointermove", move)
     previous = 0
-    pointer = last = null
+    release()
     if (!inRange || document.hidden) return
     window.addEventListener("pointermove", move, { passive: true })
     frame = requestAnimationFrame(paint)
@@ -271,6 +285,7 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   proximity.observe(image)
   mouse.addEventListener("change", sizeScene)
   window.addEventListener("scroll", release, { passive: true })
+  window.addEventListener("pointercancel", release)
   window.addEventListener("blur", release)
   document.documentElement.addEventListener("pointerleave", release)
   document.addEventListener("visibilitychange", visibility)
@@ -282,6 +297,7 @@ export function animateSky(canvas: HTMLCanvasElement, image: HTMLImageElement) {
     mouse.removeEventListener("change", sizeScene)
     window.removeEventListener("pointermove", move)
     window.removeEventListener("scroll", release)
+    window.removeEventListener("pointercancel", release)
     window.removeEventListener("blur", release)
     document.documentElement.removeEventListener("pointerleave", release)
     document.removeEventListener("visibilitychange", visibility)

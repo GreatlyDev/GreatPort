@@ -6,6 +6,9 @@ type Cloud = Point & {
   reach: number; angle: number
 }
 
+const maxStepSeconds = 1 / 90
+const maxStepPixels = 18
+
 export function createField(width: number, height: number, radius: number) {
   const cols = Math.ceil(width / (radius * .4))
   const rows = Math.ceil(height / (radius * .29))
@@ -23,7 +26,36 @@ export function createField(width: number, height: number, radius: number) {
       })
     }
   }
-  return { clouds, cols, rows, stepX, stepY }
+  let pointer: Point | null = null
+  let last: Point | null = null
+  let moving = false
+
+  function setPointer(next: Point | null) {
+    if (pointer?.x === next?.x && pointer?.y === next?.y) return
+    pointer = next
+    // Leaving ends this stroke, even if another pointer event arrives before
+    // the next paint. A settled field under the cursor still needs to unwind.
+    if (!next) last = null
+    moving = true
+  }
+
+  // Return true only when the renderer needs to upload new displacements.
+  function step(seconds: number) {
+    if (!moving || seconds <= 0) return false
+    const from = last ?? pointer
+    const travel = from && pointer ? Math.hypot(pointer.x - from.x, pointer.y - from.y) : 0
+    const steps = Math.max(1, Math.ceil(seconds / maxStepSeconds), Math.ceil(travel / maxStepPixels))
+    for (let n = 1; n <= steps; n++) {
+      const point = from && pointer ? {
+        x: from.x + (pointer.x - from.x) * n / steps,
+        y: from.y + (pointer.y - from.y) * n / steps,
+      } : null
+      moving = advance(clouds, point, seconds / steps, travel / steps)
+    }
+    last = pointer
+    return true
+  }
+  return { clouds, cols, rows, stepX, stepY, setPointer, step, get moving() { return moving } }
 }
 
 export function advance(clouds: Cloud[], pointer: Point | null, dt: number, travel = 0) {
@@ -59,7 +91,9 @@ export function advance(clouds: Cloud[], pointer: Point | null, dt: number, trav
     let dx = c.dx + (x - c.dx) * follow
     let dy = c.dy + (y - c.dy) * follow
     if (Math.abs(dx) + Math.abs(dy) < .05) dx = dy = 0
-    if (Math.abs(c.dx - dx) + Math.abs(c.dy - dy) > .005) moving = true
+    // A supported bank can be still but displaced. Without support, keep
+    // updating through the final zero so the wisp layer can switch off.
+    if (pointer ? Math.abs(c.dx - dx) + Math.abs(c.dy - dy) > .005 : dx !== 0 || dy !== 0) moving = true
     c.dx = dx
     c.dy = dy
   }

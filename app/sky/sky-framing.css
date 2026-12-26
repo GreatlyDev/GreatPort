@@ -1,3 +1,12 @@
+/* The photo and the first rendered frame must occupy the same sky. */
+.nightfall .cloud-scene img {
+  max-height: none;
+  mask-image: linear-gradient(transparent, black 138px);
+}
+@media (max-width: 760px) {
+  .nightfall .cloud-scene img { mask-image: linear-gradient(transparent, black 88px); }
+}
+
 /* At 2113px high the 1024 × 1536 sky fills 1408.67px horizontally.
    Crop the sides below that width, anchored to the same sun as sky-motion.ts. */
 @media (min-width: 761px) and (max-width: 1408.67px) {

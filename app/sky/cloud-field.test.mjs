@@ -50,3 +50,33 @@ test("a quick sweep leaves a clear path, then returns gradually to rest", () => 
   assert.equal(displacement(), 0)
   assert.equal(advance(clouds, null, 1 / 120), false)
 })
+
+test("a settled hover wakes on release and fully clears, including after a paused frame", () => {
+  for (const hz of [30, 60, 75, 120, 144, 240]) {
+    const field = createField(1440, 820, radius)
+    field.setPointer({ x: 1265, y: 463 })
+    for (let i = 0; i < 3 * hz; i++) field.step(1 / hz)
+    assert.ok(field.clouds.some(c => Math.hypot(c.dx, c.dy) > 100))
+    assert.equal(field.step(1 / hz), false, "a resting pointer needs no buffer upload")
+    field.setPointer(null)
+    field.step(0)
+    assert.ok(field.moving, "the first frame after resuming may have no elapsed time")
+    for (let i = 0; i < 3 * hz; i++) field.step(1 / hz)
+    assert.ok(field.clouds.every(c => !c.dx && !c.dy), `displacement remained at ${hz} Hz`)
+    assert.equal(field.moving, false)
+  }
+})
+
+test("leaving and re-entering between frames never connects separate pointer paths", () => {
+  const field = createField(1440, 820, radius)
+  field.setPointer({ x: 90, y: 400 })
+  field.step(1 / 60)
+  field.setPointer(null)
+  field.setPointer({ x: 1350, y: 400 })
+  field.step(1 / 60)
+  const middle = field.clouds.filter(c => Math.abs(c.x - 720) < 120)
+  assert.ok(middle.every(c => !c.dx && !c.dy))
+  field.setPointer({ x: 90, y: 400 })
+  field.step(1 / 60)
+  assert.ok(middle.some(c => Math.abs(c.dy) > 30), "a real sweep must still part the middle")
+})
