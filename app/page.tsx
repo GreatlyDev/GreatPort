@@ -102,7 +102,9 @@ export default function Home() {
       </main>
 
       <footer id="contact" tabIndex={-1} aria-label="Contact">
-        <div className="moonlight" aria-hidden="true" />
+        <div className="moonlight" aria-hidden="true">
+          <CloudLayer night />
+        </div>
         <div className="night-chart" aria-hidden="true">
           <ProjectMark id="strawhats" />
           <ProjectMark id="adia" />

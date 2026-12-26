@@ -214,15 +214,27 @@
   background: linear-gradient(#061834, #030d20 29%, #020a18 62%);
   mask-image: linear-gradient(transparent, #0003 8%, #000a 22%, black 38%);
 }
-.nightfall .moonlight::before {
-  content: "";
+.nightfall .night-clouds {
   position: absolute;
   inset: calc(var(--overlap) * .82) 0 -5%;
+  mask-image: linear-gradient(transparent, #0006 8%, black 24%);
+}
+.nightfall .night-clouds :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 75% 47%;
+}
+.nightfall .night-clouds:has(> canvas:not([hidden])) img { visibility: hidden; }
+.nightfall .night-clouds::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background:
     linear-gradient(90deg, #02091166, transparent 70%),
-    linear-gradient(transparent 66%, #020a16c9),
-    url("/assets/hero/cloud-night.webp") 75% 47% / cover no-repeat;
-  mask-image: linear-gradient(transparent, #0006 8%, black 24%);
+    linear-gradient(transparent 66%, #020a16c9);
 }
 /* The same four constellations return above the horizon. Visited stories
    stay lit even after their panels close, for this page view only. */
@@ -301,7 +313,7 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) and (min-height: 620px) {
-    .nightfall .moonlight::before {
+    .nightfall .night-clouds {
       animation: moonrise linear both;
       animation-timeline: --night;
       animation-range: entry 0% entry 100%;
