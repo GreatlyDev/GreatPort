@@ -444,7 +444,7 @@
   .nightfall .biography .links { column-gap: 21px; }
   .nightfall .gallery-stage { aspect-ratio: 1.36; }
   .nightfall .closing .gallery-aside { padding-top: 12px; }
-  .nightfall .closing .gallery-aside p { min-height: 4.5em; }
+  .nightfall .closing .gallery-aside p { min-height: 3em; }
   .nightfall #contact { min-height: clamp(438px,58svh,618px); --overlap: 156px; }
   .nightfall .invitation { padding-block: 136px 54px; }
   .nightfall .invitation h2 { font-size: clamp(40px,12.8vw,80px); }

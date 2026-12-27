@@ -47,6 +47,40 @@ test("project rows, About and the footer have no dividers at any size", async t 
   assert.deepEqual(await borders(desktop), Array(6).fill("0px"))
 })
 
+test("phone gallery controls stay close to every caption without shifting", async t => {
+  const page = await open(t, 390, 844)
+  const gallery = page.locator("#moments")
+  const next = gallery.getByRole("button", { name: "Next photo", exact: true })
+  for (const [width, enlarged] of [[390, false], [375, false], [320, false], [440, false], [390, true]]) {
+    await page.setViewportSize({ width, height: 844 })
+    if (enlarged) await page.addStyleTag({ content: "#moments .gallery-aside p { font-size: 18px }" })
+    const offsets = new Set()
+    const captions = new Set()
+    for (let i = 0; i < 4; i++) {
+      const { text, activeText, offset, gap } = await gallery.evaluate(el => {
+        const caption = el.querySelector(".gallery-aside p")
+        const active = caption.querySelector('[aria-hidden="false"]')
+        const range = document.createRange()
+        range.selectNodeContents(active)
+        const top = el.querySelector(".gallery-controls").getBoundingClientRect().top
+        return {
+          text: caption.innerText.trim(),
+          activeText: active.textContent.trim(),
+          offset: Math.round(top - el.querySelector(".gallery-stage").getBoundingClientRect().bottom),
+          gap: Math.round(top - range.getBoundingClientRect().bottom),
+        }
+      })
+      assert.equal(text, activeText)
+      assert.ok(gap >= 8 && gap <= (enlarged ? 42 : 35), `${width}px caption gap is ${gap}px for ${text}`)
+      captions.add(text)
+      offsets.add(offset)
+      await next.tap()
+    }
+    assert.equal(captions.size, 4)
+    assert.equal(offsets.size, 1, `controls moved at ${width}px`)
+  }
+})
+
 test("both phone links land with Selected projects visible above StrawHats", async t => {
   for (const link of ["a.primary", ".nav-links a[href='#work']"]) {
     const page = await open(t, 390, 844)

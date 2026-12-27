@@ -14,7 +14,7 @@ const strawHats = portfolioData.projects.find(p => p.name === projectMedia.straw
 const projects = {
   strawhats: {
     title: strawHats.name,
-    description: "I deployed Iris on AWS EKS and recovered from a failed rollback while both pods stayed ready.",
+    description: "I deployed a machine learning service on AWS. When a rollback failed, I restored the saved version while both Kubernetes pods stayed ready.",
     action: "Live demo",
     href: projectMedia.strawhats.href,
     toggle: "Replay rollback",
@@ -30,7 +30,7 @@ const projects = {
   },
   adia: {
     title: adia.name,
-    description: "I built a Terraform review tool that connects a failed security check to the exact resource in a deployment plan.",
+    description: "I built a tool that shows engineers which change in a Terraform plan triggered a security warning.",
     action: "View code",
     href: adia.repo,
     toggle: "Trace the finding",
@@ -45,7 +45,7 @@ const projects = {
   },
   kairos: {
     title: projectMedia.kairos.title,
-    description: "I integrated Gemini into our 1,000-node research graph and deployed the app. We won Best Use of Gemini API.",
+    description: "I deployed our app and added Gemini to help people explore links between research files. We won Best Use of Gemini API.",
     action: "Team write-up",
     href: "https://devpost.com/software/kairos-kos",
     toggle: "Trace duplicate events",
@@ -53,7 +53,7 @@ const projects = {
   },
   cerebro: {
     title: projectMedia.cerebro.title,
-    description: "I gave my RuneScape advisor a shared PostgreSQL request limit so switching FastAPI workers can’t reset the count.",
+    description: "I’m building a RuneScape advisor that helps players plan quests. I use a shared counter to enforce request limits.",
     action: null,
     href: null,
     toggle: "Test the limit",
@@ -173,7 +173,7 @@ function ReviewDecision({ step }: { step: number }) {
 // Small local reproduction of the duplicate socket incident in the team write-up.
 // A single event travels once per connection. No network or model call is needed.
 const socketSteps = [
-  ["Sockets", "Two sockets open", "React Strict Mode exposed a duplicate WebSocket connection in development. Follow one sample graph update through both sockets."],
+  ["Sockets", "Two sockets open", "React Strict Mode exposed a duplicate WebSocket connection in development. Follow one sample update to our 1,000-node research graph through both sockets."],
   ["Duplicate", "One sent, two received", "Each connection carries a copy of the same update. Follow the two paths to the browser, then try the fix."],
   ["Single", "One update arrives", "Our team used a React ref to manage the connection. With only one active socket, the same event reaches the browser once."],
 ] as const
@@ -235,7 +235,7 @@ function QuotaDemo() {
   }
   const titles = ["Two slots to share", "One request left", "No slots left"]
   const messages = [
-    "Send a request to either worker. They both read the same count from PostgreSQL.",
+    "Send a request to either FastAPI worker. They both read the same count from PostgreSQL.",
     `Worker ${history[0]} used the first slot. Send the next request to either worker and watch the shared count.`,
     `Request order was ${history.join(" then ")}. Send one more request to see how the shared limit works.`,
   ]

@@ -101,8 +101,8 @@ export default function Home() {
         <section id="about" className="wrap closing" aria-labelledby="about-title">
           <div className="biography">
             <h2 id="about-title">About me</h2>
-            <p>I like the part of a deployment where you find out what breaks and how to get it running again.</p>
-            <p>I founded DevOps for the Future at {profile.education.school}, where I earned my {profile.education.degree}.</p>
+            <p>At Amazon in Baltimore, I helped keep robots moving. Now I build tools for the people who keep software running.</p>
+            <p>I earned my computer science degree at Morgan State, where I started DevOps for the Future so students could learn cloud engineering together.</p>
             <div className="links">
               <a href={profile.resumeView} target="_blank" rel="noopener">Read resume <ArrowUpRight aria-hidden="true" /></a>
               <a href={profile.resumeDownload} download>Download PDF <Download aria-hidden="true" /></a>

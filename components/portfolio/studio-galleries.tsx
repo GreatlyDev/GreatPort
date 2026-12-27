@@ -154,7 +154,18 @@ export function CommunityGallery() {
         <div className="gallery" role="region" aria-roledescription="carousel" aria-label="Career and community photos">
           <figure className="gallery-stage">{communityPhotos.map((photo, i) => <img key={photo.src} className={`gallery-image ${i === index ? "is-active" : ""}`} src={photo.src} width={1920} height={1280} alt={photo.alt} aria-hidden={i !== index} loading="lazy" decoding="async" />)}</figure>
           <div className="gallery-aside">
-            <div aria-live={playing ? "off" : "polite"} aria-atomic="true"><span className="photo-counter">{String(index + 1).padStart(2, "0")} / 04</span><h3>{active.title}</h3><p>{active.caption}</p></div>
+            <div aria-live={playing ? "off" : "polite"} aria-atomic="true">
+              <span className="photo-counter">{String(index + 1).padStart(2, "0")} / 04</span>
+              <h3>{active.title}</h3>
+              {/* The tallest caption sizes the shared grid cell, even with enlarged text. */}
+              <p className="grid">
+                {communityPhotos.map((photo, i) => (
+                  <span key={photo.src} className="col-start-1 row-start-1 aria-hidden:invisible" aria-hidden={i !== index}>
+                    {photo.caption}
+                  </span>
+                ))}
+              </p>
+            </div>
             <div className="photo-selectors" role="group" aria-label="Choose photo">{communityPhotos.map((photo, i) => <button key={photo.src} type="button" aria-label={`Show photo ${i + 1}: ${photo.title}`} aria-pressed={i === index} onClick={() => select(i)}><span /></button>)}</div>
           </div>
         </div>
