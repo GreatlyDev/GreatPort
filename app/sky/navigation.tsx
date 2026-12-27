@@ -15,6 +15,20 @@ export function Navigation() {
   const button = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLElement>(null)
   useEffect(() => {
+    const root = panel.current?.closest<HTMLElement>(".nightfall")
+    if (!root) return
+    // WebKit can mark fragment targets :focus-visible after a tap. Keyboard and
+    // assistive activations have zero clicks. Record that before the link moves focus.
+    const markJump = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest('a[href^="#"]')) {
+        root.toggleAttribute("data-keyboard-jump", event.detail === 0)
+      }
+    }
+    root.addEventListener("click", markJump, true)
+    return () => root.removeEventListener("click", markJump, true)
+  }, [])
+
+  useEffect(() => {
     if (!expanded) return
     function close(event: Event) {
       if (!panel.current?.contains(event.target as Node)) setExpanded(false)

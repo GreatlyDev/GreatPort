@@ -22,9 +22,9 @@
 /* Navigation and introduction */
 /* Show keyboard focus at the destination heading. A section outline cuts across the sky. */
 .nightfall :is(#main, #work, #contact)[tabindex="-1"]:focus { outline: none; }
-.nightfall #main:focus-visible h1,
-.nightfall #work:focus-visible #work-title,
-.nightfall #contact:focus-visible .invitation h2 {
+.nightfall[data-keyboard-jump] #main:focus-visible h1,
+.nightfall[data-keyboard-jump] #work:focus-visible #work-title,
+.nightfall[data-keyboard-jump] #contact:focus-visible .invitation h2 {
   width: fit-content;
   outline: 3px solid #ff9a67;
   outline-offset: 4px;

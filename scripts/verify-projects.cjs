@@ -1,21 +1,26 @@
 // Run with playwright-core on NODE_PATH against a local production preview.
 // node scripts/verify-projects.cjs http://127.0.0.1:3190/
+// Set TEST_WEBKIT=1 to check native fragment navigation in Playwright WebKit.
 const { test, before, after } = require("node:test")
 const assert = require("node:assert/strict")
-const { chromium } = require("playwright-core")
+const { chromium, webkit } = require("playwright-core")
 
 const url = process.argv[2] ?? "http://127.0.0.1:3000/"
 let browser
-before(async () => { browser = await chromium.launch({ executablePath: process.env.CHROME_PATH }) })
+before(async () => {
+  browser = process.env.TEST_WEBKIT === "1"
+    ? await webkit.launch()
+    : await chromium.launch({ executablePath: process.env.CHROME_PATH })
+})
 after(async () => { await browser?.close() })
 
-async function open(t, width, height) {
+async function open(t, width, height, hash = "") {
   const mobile = width < 1000
   const page = await browser.newPage({
     viewport: { width, height }, isMobile: mobile, hasTouch: mobile, reducedMotion: "reduce",
   })
   t.after(() => page.close())
-  await page.goto(url)
+  await page.goto(url + hash)
   await page.waitForSelector(".clock:not(:empty)")
   await page.evaluate(() => document.fonts.ready)
   return page
@@ -49,9 +54,30 @@ test("both phone links land with Selected projects visible above StrawHats", asy
     await page.locator(link).tap()
     await page.waitForURL("**/#work")
     const title = page.getByRole("heading", { name: "Selected projects", exact: true })
+    assert.equal(await title.evaluate(el => getComputedStyle(el).outlineStyle), "none")
     const heading = await title.boundingBox()
     const first = await page.locator("#strawhats h3").boundingBox()
     assert.ok(heading.y >= 0 && heading.y + heading.height <= first.y && first.y < page.viewportSize().height)
+  }
+})
+
+test("direct links, taps and clicks leave headings clear even after keyboard navigation", async t => {
+  for (const [width, height] of [[440, 806], [1440, 900]]) {
+    const page = await open(t, width, height, "#work")
+    const outline = selector => page.locator(selector).evaluate(el => getComputedStyle(el).outlineStyle)
+    const click = selector => width < 1000 ? page.locator(selector).tap() : page.locator(selector).click()
+    assert.equal(await outline("#work-title"), "none")
+    await page.locator(".contact-link").press("Enter")
+    await page.waitForURL("**/#contact")
+    assert.equal(await outline(".invitation h2"), "solid")
+    await click('[aria-label="Back to top"]')
+    await page.waitForURL("**/#top")
+    await click(".contact-link")
+    await page.waitForURL("**/#contact")
+    assert.equal(await outline(".invitation h2"), "none")
+    await page.locator("a.primary").press("Enter")
+    await page.waitForURL("**/#work")
+    assert.equal(await outline("#work-title"), "solid")
   }
 })
 
